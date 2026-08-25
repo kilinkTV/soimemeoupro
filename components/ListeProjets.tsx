@@ -47,7 +47,7 @@ export function GrilleProjets({
                 <p className="font-medium text-slate-900 transition-colors group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-brand-400">
                   {nomAffiche(projet)}
                 </p>
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+                <div className="flex flex-wrap items-center justify-end gap-1">
                   <BoutonFavori projetId={projet.id} />
                   {afficherCategorie && (
                     <span
