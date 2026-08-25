@@ -52,7 +52,25 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
   // pour qu'Entrée valide le résultat visé plutôt que toujours le premier.
   const [surligne, setSurligne] = useState(0);
   const conteneurRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    // Raccourci "/" pour rejoindre la recherche depuis n'importe où sur le site (sans
+    // avoir à viser la barre à la souris), sauf si l'utilisateur est déjà en train de
+    // saisir du texte ailleurs (autre champ, ou avec une touche modificatrice type
+    // Ctrl+/ réservée à autre chose).
+    function surTouche(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const cible = e.target as HTMLElement;
+      const dejaDansUnChamp = ["INPUT", "TEXTAREA"].includes(cible.tagName) || cible.isContentEditable;
+      if (dejaDansUnChamp) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    }
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, []);
 
   const resultats = useMemo(() => {
     const q = retirerAccents(requete.trim().toLowerCase());
@@ -125,7 +143,7 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
   }
 
   return (
-    <div ref={conteneurRef} className="relative w-full max-w-md">
+    <div ref={conteneurRef} className="relative w-full max-w-md sm:max-w-lg">
       <form onSubmit={onSubmit} role="search">
         <div className="relative">
           <svg
@@ -141,6 +159,7 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
             <path d="m21 21-4.3-4.3" />
           </svg>
           <input
+            ref={inputRef}
             type="search"
             role="combobox"
             aria-expanded={ouvert && resultats.length > 0}
@@ -156,8 +175,18 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
             onKeyDown={onKeyDown}
             placeholder="Rechercher un projet ou un guide (ex. vidange, assurance...)"
             aria-label="Rechercher un projet ou un guide"
-            className="w-full rounded-full border border-slate-300 bg-white py-2 pl-9 pr-4 text-sm text-slate-900 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="w-full rounded-full border border-slate-300 bg-white py-2.5 pl-9 pr-9 text-sm text-slate-900 shadow-sm transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           />
+          {/* Indice de raccourci clavier, masqué dès que le champ contient du texte ou
+              n'a plus de sens (écran tactile) : purement décoratif, aria-hidden. */}
+          {requete.length === 0 && (
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-400 sm:block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
+            >
+              /
+            </kbd>
+          )}
         </div>
       </form>
 
