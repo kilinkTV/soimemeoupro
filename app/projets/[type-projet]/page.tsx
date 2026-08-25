@@ -17,6 +17,7 @@ import { lierPremieresOccurrencesGlossaire } from "@/lib/liensGlossaire";
 import { extraireSectionsMdx } from "@/lib/tableDesMatieres";
 import { CATEGORIES } from "@/lib/categories";
 import { dateMajAffichee } from "@/lib/dateMaj";
+import { tempsLectureMinutes } from "@/lib/tempsLecture";
 
 export function generateStaticParams() {
   return getTousLesProjets().map((projet) => ({ "type-projet": projet.id }));
@@ -85,7 +86,10 @@ export default async function ProjetPage({ params }: { params: Promise<{ "type-p
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{article?.frontmatter.title ?? projet.nom}</h1>
           <p className="text-slate-600 mt-1 dark:text-slate-400">{article?.frontmatter.description ?? projet.description}</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Prix vérifiés en {dateMajAffichee()}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Prix vérifiés en {dateMajAffichee()}
+            {article && <> · Lecture : {tempsLectureMinutes(article.content)} min</>}
+          </p>
         </div>
       </div>
 

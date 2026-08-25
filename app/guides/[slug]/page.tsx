@@ -13,6 +13,7 @@ import { dateMajAffichee, dateMajISO } from "@/lib/dateMaj";
 import { extraireFaqMdx } from "@/lib/faq";
 import { extraireSectionsMdx } from "@/lib/tableDesMatieres";
 import { extraireSourcePrincipale } from "@/lib/sources";
+import { tempsLectureMinutes } from "@/lib/tempsLecture";
 
 export function generateStaticParams() {
   return getTousLesSlugsGuides().map((slug) => ({ slug }));
@@ -74,6 +75,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </svg>
             Vérifié le {dateMajAffichee()}
           </span>
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+          <span className="text-slate-600 dark:text-slate-400">Lecture : {tempsLectureMinutes(guide.content)} min</span>
           <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
           <span className="text-slate-600 dark:text-slate-400">Par l&apos;équipe Soi-même ou Pro</span>
           {sourcePrincipale && (
