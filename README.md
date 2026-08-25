@@ -143,6 +143,25 @@ Puis ouvrir http://localhost:3000
   que les variables d'environnement ne sont pas renseignées, donc rien de cassé ou de
   trompeur en l'état.
 
+## Mesure d'audience (Cloudflare Web Analytics + Search Console)
+
+- **Cloudflare Web Analytics** : déjà activé côté tableau de bord Cloudflare
+  (18/08/2026) pour la zone `soimemeoupro.fr` — script `static.cloudflareinsights.com`
+  injecté automatiquement par Cloudflare à l'edge (déjà autorisé dans la CSP, voir
+  `public/_headers`), sans code à ajouter côté projet. Aucun cookie, pas de bandeau de
+  consentement nécessaire pour cette brique. Statistiques consultables dans le
+  tableau de bord Cloudflare (Analytics & Logs > Web Analytics).
+- **Google Search Console** : déjà vérifié (propriété de domaine `sc-domain:
+  soimemeoupro.fr`, validée via un enregistrement DNS TXT chez le fournisseur du
+  domaine — pas besoin de la balise HTML ci-dessous dans ce cas). Penser à soumettre
+  `sitemap.xml` (déjà généré dynamiquement, voir `app/sitemap.ts`) dans l'onglet
+  "Sitemaps" si ce n'est pas déjà fait.
+  - `app/layout.tsx` sait aussi générer la balise HTML de vérification
+    (`<meta name="google-site-verification">`) via `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`
+    dans `.env.local` — utile seulement pour une future propriété "Préfixe d'URL"
+    séparée, ou si la vérification DNS venait à être perdue ; inactif tant que la
+    variable est vide, donc rien à faire ici pour l'instant.
+
 ## Activer AdSense (nécessite un compte réel, non créé automatiquement)
 
 1. Publier le site en ligne (déploiement Vercel par ex.) avec du contenu réel — Google

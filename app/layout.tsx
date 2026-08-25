@@ -32,6 +32,8 @@ const TITRE_SITE = "Soi-même ou Pro : comparez avant de vous lancer";
 const DESCRIPTION_SITE =
   "Comparez le coût réel du DIY face à un pro : maison, auto & moto, jardin, électroménager, vélo, piscine, domotique, ameublement.";
 
+const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITRE_SITE,
@@ -47,6 +49,10 @@ export const metadata: Metadata = {
   // Au niveau racine (pas dans googleBot) pour rester dans la balise <meta name="robots">
   // générique plutôt qu'une balise <meta name="googlebot"> séparée.
   robots: { index: true, follow: true, "max-image-preview": "large" },
+  // Vérification de propriété Google Search Console : inactif tant que
+  // NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION est vide (cf .env.local.example), pas de
+  // balise <meta> générée dans ce cas.
+  verification: googleSiteVerification ? { google: googleSiteVerification } : undefined,
   openGraph: {
     title: TITRE_SITE,
     description: DESCRIPTION_SITE,
