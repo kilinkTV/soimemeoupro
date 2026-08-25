@@ -6,6 +6,28 @@ import { formatEuros } from "@/lib/format";
 import LienMarchand from "@/components/LienMarchand";
 import TrouverArtisan from "@/components/TrouverArtisan";
 
+// Icônes de repère visuel devant les lignes temps/risque (même convention que
+// components/icones/IconesCategories.tsx : trait 24x24, currentColor) — permettent de
+// scanner la carte au coup d'œil sans avoir à relire chaque libellé.
+function IconeHorloge({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 3" />
+    </svg>
+  );
+}
+
+function IconeAlerte({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M12 4.5 21 19.5H3z" strokeLinejoin="round" />
+      <path d="M12 10v4" />
+      <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
 function formatFourchette(f: { min: number; max: number }): string {
   if (Math.round(f.min) === Math.round(f.max)) return formatEuros(f.min);
   return `${formatEuros(f.min)} – ${formatEuros(f.max)}`;
@@ -85,6 +107,22 @@ export default function ResultatComparatif({
   const verdict = VERDICT_LABELS[resultat.verdict];
   const economie = texteEconomie(resultat.economie);
   const toutDejaPossede = milieu(resultat.coutMaterielAAcheter) === 0;
+  const diyGagnant = resultat.verdict === "diy-recommande";
+  // Reprend la couleur du bandeau de verdict (vert DIY / ambre pro) sur la carte
+  // gagnante : sans ça, il faut relire le texte du bandeau pour savoir laquelle des
+  // deux cartes (identiques sinon) est la recommandation, alors qu'un simple repère
+  // visuel suffit à l'œil.
+  const CARTE_GAGNANTE: Record<CalculResultat["verdict"], { carte: string; badge: string }> = {
+    "diy-recommande": {
+      carte: "border-green-300 ring-1 ring-green-100 dark:border-green-800 dark:ring-green-950/50",
+      badge: "border-green-300 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/50 dark:text-green-400",
+    },
+    "pro-recommande": {
+      carte: "border-amber-300 ring-1 ring-amber-100 dark:border-amber-800 dark:ring-amber-950/50",
+      badge: "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-400",
+    },
+  };
+  const classesCarteNeutre = "border-slate-200 dark:border-slate-800";
 
   return (
     <div className="space-y-4">
@@ -115,8 +153,15 @@ export default function ResultatComparatif({
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Faire soi-même (DIY)</p>
+        <div className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-slate-900 ${diyGagnant ? CARTE_GAGNANTE["diy-recommande"].carte : classesCarteNeutre}`}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400">Faire soi-même (DIY)</p>
+            {diyGagnant && (
+              <span className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${CARTE_GAGNANTE["diy-recommande"].badge}`}>
+                Recommandé
+              </span>
+            )}
+          </div>
           <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">≈ {formatEuros(milieu(resultat.coutTotalDIY))}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">{formatFourchette(resultat.coutTotalDIY)} selon les devis</p>
 
@@ -128,7 +173,8 @@ export default function ResultatComparatif({
             {resultat.coutMainOeuvre > 0 && <li>Votre temps valorisé : {formatEuros(resultat.coutMainOeuvre)}</li>}
           </ul>
 
-          <p className="text-sm text-slate-500 mt-3 dark:text-slate-400">
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <IconeHorloge className="h-4 w-4 shrink-0" />
             Temps estimé : {formatHeures(resultat.tempsAmateurEstimeHeures)}
           </p>
           {formatDureeEnJours(resultat.tempsAmateurEstimeHeures) && (
@@ -136,17 +182,26 @@ export default function ResultatComparatif({
               {formatDureeEnJours(resultat.tempsAmateurEstimeHeures)}
             </p>
           )}
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <IconeAlerte className="h-4 w-4 shrink-0" />
             Risque d&apos;échec nécessitant un pro en rattrapage : {Math.round(resultat.probabiliteEchec * 100)} %
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Faire appel à un artisan</p>
+        <div className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-slate-900 ${!diyGagnant ? CARTE_GAGNANTE["pro-recommande"].carte : classesCarteNeutre}`}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400">Faire appel à un artisan</p>
+            {!diyGagnant && (
+              <span className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${CARTE_GAGNANTE["pro-recommande"].badge}`}>
+                Recommandé
+              </span>
+            )}
+          </div>
           <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">≈ {formatEuros(milieu(resultat.coutTotalPro))}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">{formatFourchette(resultat.coutTotalPro)} selon les devis</p>
 
-          <p className="text-sm text-slate-500 mt-3 dark:text-slate-400">
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <IconeHorloge className="h-4 w-4 shrink-0" />
             Temps estimé : {formatHeures(resultat.tempsProEstimeHeures)}
           </p>
           <p className="text-sm text-slate-500 dark:text-slate-400">
