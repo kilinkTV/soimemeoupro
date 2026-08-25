@@ -5,6 +5,7 @@ import ProduitsPopulaires from "@/components/ProduitsPopulaires";
 import ProjetsRecents from "@/components/ProjetsRecents";
 import TexteAvecLiens from "@/components/TexteAvecLiens";
 import CarrouselProjets, { type SlideCarrousel } from "@/components/CarrouselProjets";
+import NombreAnime from "@/components/NombreAnime";
 import { getOutilsPopulaires, getProjetParId, getTousLesProjets } from "@/lib/projets";
 import { getDernieresActualites, libelleDateEffet } from "@/lib/actualites";
 import { getToutesLesQuestionsFaq, texteBrutSansLiens } from "@/lib/faqGenerale";
@@ -53,9 +54,9 @@ export default function HomePage() {
         <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-900/20" aria-hidden="true" />
         <div className="relative space-y-5">
           <span className="inline-flex items-center rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 dark:bg-brand-950 dark:text-brand-400">
-            Comparateur gratuit · {tousLesProjets.length} projets chiffrés
+            Comparateur gratuit · <NombreAnime valeur={tousLesProjets.length} /> projets chiffrés
           </span>
-          <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+          <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-5xl lg:text-6xl">
             Faire soi-même ou appeler un pro : comparez avant de vous lancer
           </h1>
           <p className="max-w-2xl text-slate-600 dark:text-slate-400">
@@ -98,7 +99,7 @@ export default function HomePage() {
 
           <Link
             href="/comparateur"
-            className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-md hover:shadow-brand-600/30"
+            className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-2xl hover:shadow-brand-600/50"
           >
             Lancer le comparateur
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
@@ -115,7 +116,7 @@ export default function HomePage() {
           visiteur qui ne sait pas encore quoi chercher, donc ça doit primer sur les
           actualités réglementaires (repoussées plus bas, plus proche du footer — un
           signal de fraîcheur/confiance, pas un repère de navigation). */}
-      <section className="space-y-4">
+      <section className="reveal-on-scroll space-y-4">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Choisissez une catégorie</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -126,7 +127,7 @@ export default function HomePage() {
         <CategoriesGrid />
       </section>
 
-      <section className="space-y-4">
+      <section className="reveal-on-scroll space-y-4">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Projets populaires</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -139,7 +140,7 @@ export default function HomePage() {
       </section>
 
       {questionsFaqAccueil.length > 0 && (
-        <section className="space-y-4">
+        <section className="reveal-on-scroll space-y-4">
           <FaqSchema
             items={questionsFaqAccueil.map((q) => ({ question: q.question, reponse: texteBrutSansLiens(q.reponse) }))}
           />
@@ -172,7 +173,7 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="space-y-4">
+      <section className="reveal-on-scroll space-y-4">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Outils les plus utiles</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -184,7 +185,7 @@ export default function HomePage() {
       </section>
 
       {dernieresActualites.length > 0 && (
-        <section className="space-y-4">
+        <section className="reveal-on-scroll space-y-4">
           <div className="flex items-baseline justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
