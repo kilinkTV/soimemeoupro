@@ -224,14 +224,14 @@ export default function ResultatComparatif({
             )}
           </div>
           <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">≈ {formatEuros(milieu(resultat.coutTotalDIY))}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{formatFourchette(resultat.coutTotalDIY)} selon les devis</p>
-
-          <ul className="mt-3 space-y-0.5 text-xs text-slate-500 dark:text-slate-400">
-            <li>
-              Matériel à acheter : {formatFourchette(resultat.coutMaterielAAcheter)}
-              {toutDejaPossede && " (tout déjà possédé)"}
-            </li>
-          </ul>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {/* Le coût DIY total ne compte plus que le matériel à acheter (le temps
+                n'est jamais valorisé, voir lib/calcul.ts) : ré-afficher le détail
+                matériel ici serait un doublon exact du chiffre juste au-dessus. On ne
+                garde qu'une précision quand elle apporte une info que le chiffre seul
+                ne dit pas — pourquoi le total tombe à 0 €. */}
+            {toutDejaPossede ? "Tout le matériel est déjà possédé" : `${formatFourchette(resultat.coutTotalDIY)} selon les devis`}
+          </p>
 
           <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
             <IconeHorloge className="h-4 w-4 shrink-0" />
