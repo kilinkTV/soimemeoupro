@@ -113,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <span className="text-brand-600">soimemeoupro</span>
                 <span className="text-slate-900 dark:text-slate-100">.fr</span>
               </span>
-              <span className="hidden text-[11px] font-bold tracking-wide sm:block">
+              <span className="block text-center text-[9px] font-bold tracking-wide sm:text-[11px]">
                 <span className="text-slate-900 dark:text-slate-100">FAITES-LE </span>
                 <span className="text-brand-700 dark:text-brand-600">VOUS-MÊME</span>
                 <span className="text-slate-900 dark:text-slate-100"> OU FAITES APPEL À UN </span>
