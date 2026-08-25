@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { VISUEL_PAR_CATEGORIE } from "@/components/icones/IconesCategories";
+import { getProjetsParCategorie } from "@/lib/projets";
 import type { Categorie } from "@/lib/types";
 
 interface CategorieAffichage {
@@ -96,6 +97,7 @@ export default function CategoriesGrid() {
       {CATEGORIES.map((categorie) => {
         const visuel = VISUEL_PAR_CATEGORIE[categorie.id];
         const Icone = visuel.icone;
+        const nombreProjets = getProjetsParCategorie(categorie.id).length;
         return (
           <Link
             key={categorie.href}
@@ -106,6 +108,9 @@ export default function CategoriesGrid() {
             <div>
               <p className="font-semibold text-slate-900 dark:text-slate-100">{categorie.titre}</p>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{categorie.description}</p>
+              <p className="mt-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-500">
+                {nombreProjets} projet{nombreProjets > 1 ? "s" : ""}
+              </p>
             </div>
           </Link>
         );
