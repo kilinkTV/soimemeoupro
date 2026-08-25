@@ -124,18 +124,6 @@ export default function ResultatComparatif({
   };
   const classesCarteNeutre = "border-slate-200 dark:border-slate-800";
 
-  // Barre de comparaison visuelle : longueur proportionnelle au coût, pour saisir
-  // l'écart d'un coup d'œil avant même de lire les chiffres. Largeur minimale de 4 %
-  // dès que le coût est positif, sinon un montant très faible produirait une barre
-  // invisible alors qu'il y a bien un montant à montrer.
-  const coutDiyMid = milieu(resultat.coutTotalDIY);
-  const coutProMid = milieu(resultat.coutTotalPro);
-  const coutMaxMid = Math.max(coutDiyMid, coutProMid, 1);
-  function largeurBarre(montant: number): number {
-    if (montant <= 0) return 0;
-    return Math.max((montant / coutMaxMid) * 100, 4);
-  }
-
   return (
     <div className="space-y-4">
       {/* Ordre volontaire : matériel (ce qu'on a déjà) → comparaison chiffrée → verdict,
@@ -224,36 +212,6 @@ export default function ResultatComparatif({
           </p>
         </div>
       )}
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm font-semibold text-slate-700 mb-3 dark:text-slate-300">Comparaison en un coup d&apos;œil</p>
-        <div className="space-y-2.5" aria-hidden="true">
-          <div className="flex items-center gap-3">
-            <span className="w-28 shrink-0 text-xs text-slate-500 dark:text-slate-400">Faire soi-même</span>
-            <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-              <div
-                className={`h-full rounded-full ${diyGagnant ? "bg-green-500 dark:bg-green-600" : "bg-slate-300 dark:bg-slate-600"}`}
-                style={{ width: `${largeurBarre(coutDiyMid)}%` }}
-              />
-            </div>
-            <span className="w-16 shrink-0 text-right text-xs font-medium text-slate-700 dark:text-slate-300">
-              {formatEuros(coutDiyMid)}
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-28 shrink-0 text-xs text-slate-500 dark:text-slate-400">Artisan</span>
-            <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-              <div
-                className={`h-full rounded-full ${!diyGagnant ? "bg-amber-500 dark:bg-amber-600" : "bg-slate-300 dark:bg-slate-600"}`}
-                style={{ width: `${largeurBarre(coutProMid)}%` }}
-              />
-            </div>
-            <span className="w-16 shrink-0 text-right text-xs font-medium text-slate-700 dark:text-slate-300">
-              {formatEuros(coutProMid)}
-            </span>
-          </div>
-        </div>
-      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-slate-900 ${diyGagnant ? CARTE_GAGNANTE["diy-recommande"].carte : classesCarteNeutre}`}>

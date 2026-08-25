@@ -194,8 +194,16 @@ export default function Comparateur({
     window.location.href = `mailto:?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
   }
 
+  // Sur une page projet verrouillée (verrouillerProjet) pour un projet à quantité fixe
+  // (quantite_variable: false, ex. remplacement de tableau électrique, à la pièce), ni
+  // le sélecteur de projet ni le champ quantité n'ont de raison de s'afficher : sans ce
+  // garde-fou, le conteneur restait rendu vide (carte blanche sans contenu, bug repéré
+  // par l'utilisateur en août 2026).
+  const afficherFormulaireParametres = !verrouillerProjet || projet?.quantite_variable === true;
+
   return (
     <div className="space-y-6">
+      {afficherFormulaireParametres && (
       <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-900">
         {!verrouillerProjet && (
           <label className="block sm:col-span-2">
@@ -259,6 +267,7 @@ export default function Comparateur({
           </label>
         )}
       </div>
+      )}
 
       {resultat && projet && (
         <ResultatComparatif
