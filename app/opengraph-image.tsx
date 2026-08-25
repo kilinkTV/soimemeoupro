@@ -27,8 +27,11 @@ export default async function Image() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/og (Satori) ne rend
+            que du <img> brut, pas <Image> de next/image ; photo purement décorative. */}
         <img
           src={`data:image/jpeg;base64,${photoFond}`}
+          alt=""
           width={size.width}
           height={size.height}
           style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, objectFit: "cover" }}
