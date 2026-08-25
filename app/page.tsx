@@ -5,8 +5,7 @@ import ProduitsPopulaires from "@/components/ProduitsPopulaires";
 import ProjetsRecents from "@/components/ProjetsRecents";
 import TexteAvecLiens from "@/components/TexteAvecLiens";
 import CarrouselProjets, { type SlideCarrousel } from "@/components/CarrouselProjets";
-import { GrilleProjets } from "@/components/ListeProjets";
-import { getOutilsPopulaires, getProjetParId, getProjetsMoinsChers, getTousLesProjets } from "@/lib/projets";
+import { getOutilsPopulaires, getProjetParId, getTousLesProjets } from "@/lib/projets";
 import { getDernieresActualites, libelleDateEffet } from "@/lib/actualites";
 import { getToutesLesQuestionsFaq, texteBrutSansLiens } from "@/lib/faqGenerale";
 
@@ -39,7 +38,6 @@ const IMAGES_PROJETS_POPULAIRES: Record<(typeof PROJETS_POPULAIRES_IDS)[number],
 export default function HomePage() {
   const outilsPopulaires = getOutilsPopulaires();
   const tousLesProjets = getTousLesProjets();
-  const projetsMoinsChers = getProjetsMoinsChers();
   const dernieresActualites = getDernieresActualites(3);
   const questionsFaqAccueil = getToutesLesQuestionsFaq().filter((q) => IDS_FAQ_ACCUEIL.includes(q.id));
   const slidesCarrousel: SlideCarrousel[] = PROJETS_POPULAIRES_IDS.flatMap((id) => {
@@ -79,7 +77,7 @@ export default function HomePage() {
               },
               {
                 titre: "Renseignez vos paramètres",
-                detail: "Quantité, et si c'est sur votre temps libre ou vos heures de travail.",
+                detail: "La quantité de votre projet, et ce que vous avez déjà comme matériel.",
               },
               {
                 titre: "Comparez, chiffres à l'appui",
@@ -173,23 +171,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Petits budgets, à faire ce week-end</h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Les projets DIY les moins chers, toutes catégories confondues. De quoi se faire la
-            main avant de se lancer dans plus gros.
-          </p>
-        </div>
-        <GrilleProjets projets={projetsMoinsChers} afficherCategorie />
-        <Link
-          href="/projets"
-          className="inline-block text-sm font-medium text-brand-700 underline hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
-        >
-          Voir tous les projets
-        </Link>
-      </section>
 
       <section className="space-y-4">
         <div>

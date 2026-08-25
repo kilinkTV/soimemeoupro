@@ -1,6 +1,5 @@
 import projetsData from "@/data/projets.json";
 import type { Categorie, Projet } from "./types";
-import { apercuCoutDIY } from "./apercuCout";
 import { getToutesLesActualites } from "./actualites";
 import { getToutesLesQuestionsFaq } from "./faqGenerale";
 import { getTousLesTermesGlossaire } from "./glossaire";
@@ -19,14 +18,6 @@ export function getProjetParId(id: string): Projet | undefined {
 
 export function getProjetsParCategorie(categorie: Categorie): Projet[] {
   return projets.filter((p) => p.categorie === categorie);
-}
-
-// Toutes catégories confondues, triés par coût DIY plancher croissant — met en avant
-// les projets accessibles à petit budget sur la page d'accueil.
-export function getProjetsMoinsChers(limite = 5): Projet[] {
-  return [...projets]
-    .sort((a, b) => apercuCoutDIY(a).min - apercuCoutDIY(b).min)
-    .slice(0, limite);
 }
 
 // projet.id pour un projet, guide.slug pour un guide, terme.id (ancre) pour un terme
