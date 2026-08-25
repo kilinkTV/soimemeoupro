@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { CalculResultat, Fourchette, Projet } from "@/lib/types";
 import { lienAmazon, lienManoMano, marchandsCategoriels } from "@/lib/affiliation";
@@ -123,6 +126,28 @@ export default function ResultatComparatif({
     },
   };
   const classesCarteNeutre = "border-slate-200 dark:border-slate-800";
+
+  // Barre récap flottante : réapparaît une fois le bandeau de verdict scrollé au-dessus
+  // de l'écran, pour garder le prix/verdict visible pendant la lecture du guide (long)
+  // plus bas sur la page, sans avoir à remonter. `boundingClientRect.top < 0` exclut le
+  // cas où le bandeau n'a pas encore été atteint (au-dessous de l'écran, avant lecture).
+  const [verdictHorsEcran, setVerdictHorsEcran] = useState(false);
+  const verdictRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = verdictRef.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entree]) => setVerdictHorsEcran(!entree.isIntersecting && entree.boundingClientRect.top < 0),
+      { threshold: 0 }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  function remonterAuVerdict() {
+    verdictRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   return (
     <div className="space-y-4">
@@ -274,7 +299,7 @@ export default function ResultatComparatif({
         </div>
       </div>
 
-      <div className={`rounded-2xl border p-4 shadow-sm ${verdict.classe}`}>
+      <div ref={verdictRef} className={`rounded-2xl border p-4 shadow-sm ${verdict.classe}`}>
         <p className="font-semibold text-lg">{verdict.titre}</p>
         <p className="text-sm mt-1">
           {economie.intro} <strong>≈ {economie.montant}</strong>{" "}
@@ -297,6 +322,28 @@ export default function ResultatComparatif({
         <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-900 text-sm dark:border-red-800 dark:bg-red-950/50 dark:text-red-100">
           <p className="font-semibold mb-1">Point de vigilance réglementaire</p>
           <p>{resultat.avertissementSecurite}</p>
+        </div>
+      )}
+
+      {/* Reprend le verdict pendant la lecture du guide (long) plus bas sur la page, une
+          fois le bandeau d'origine sorti de l'écran — sans elle, il faut remonter pour
+          se souvenir du prix. Repliée en pilule pour rester discrète, pas une vraie
+          barre pleine largeur qui gênerait la lecture. */}
+      {verdictHorsEcran && (
+        <div className="no-print pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
+          <button
+            type="button"
+            onClick={remonterAuVerdict}
+            aria-label={`Revenir au résultat : ${verdict.titre}, environ ${economie.montant}`}
+            className={`pointer-events-auto flex items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-medium shadow-lg backdrop-blur transition-transform hover:-translate-y-0.5 ${verdict.classe}`}
+          >
+            <span className="font-semibold">{verdict.titre}</span>
+            <span aria-hidden="true" className="opacity-50">·</span>
+            <span>≈ {economie.montant}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+              <path d="M18 15l-6-6-6 6" />
+            </svg>
+          </button>
         </div>
       )}
     </div>
