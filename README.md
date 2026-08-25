@@ -52,10 +52,10 @@ Puis ouvrir http://localhost:3000
   (s)", "si nécessaire", "selon ..." qui n'ont de sens que dans la liste "Matériel
   nécessaire" affichée à l'utilisateur, pas dans une recherche produit) — le libellé
   affiché (`item.nom`) n'est lui jamais modifié.
-- `components/Comparateur.tsx` — formulaire interactif (client component). Le temps est
-  considéré gratuit par défaut (temps libre) ; une case à cocher "sur mes heures de
-  travail" révèle le champ de taux horaire uniquement quand l'utilisateur l'active.
-  Calcule aussi `coutOutilsAAcheter` (somme des outils cochés "à acheter") et le passe à
+- `components/Comparateur.tsx` — formulaire interactif (client component). Le temps
+  amateur n'est jamais valorisé en euros (case à cocher "sur mes heures de travail"
+  retirée en août 2026, voir plus bas) : seul le matériel à acheter compte dans le coût
+  DIY. Calcule aussi `coutOutilsAAcheter` (somme des outils cochés "à acheter") et le passe à
   `calculerComparaison`. Accepte une prop optionnelle `guides` (map `id projet -> {titre,
   description, contenu}`, `contenu` étant du JSX déjà rendu côté serveur via
   `next-mdx-remote/rsc`) : si le projet sélectionné a un guide, il s'affiche sous le
@@ -109,9 +109,10 @@ Puis ouvrir http://localhost:3000
     débridage (illégal en France), et la révision complète de cartouche de fourche/amortisseur
     (outillage et savoir-faire spécialisés) — même logique d'exclusion que la courroie de
     distribution en auto.
-  Case à cocher "sur mes heures de travail" : décochée par défaut (temps libre, non
-  valorisé), elle révèle le champ de taux horaire uniquement quand l'utilisateur l'active
-  (valeur horaire par défaut = SMIC net, éditable).
+  Le temps amateur n'est jamais valorisé en euros dans le calcul (case à cocher "sur mes
+  heures de travail" retirée en août 2026 : personne ne bricole en se facturant un taux
+  horaire à soi-même) — seul le matériel à acheter compte dans le coût DIY, le temps
+  reste affiché à titre indicatif (heures, jours de bricolage).
   Volontairement exclu côté auto : la courroie de distribution, retirée après audit —
   c'est le seul projet du lot où le DIY n'est réalistement pas une option pour un
   particulier (risque de destruction moteur), donc hors du positionnement "réalisable

@@ -1,7 +1,6 @@
 import type { CalculInput, CalculResultat, Fourchette, MaterielCalcule, Verdict } from "./types";
 
 interface DecompositionCoutDIY {
-  mainOeuvre: number;
   materielAAcheter: Fourchette;
   materielDetail: MaterielCalcule[];
   total: Fourchette;
@@ -10,14 +9,14 @@ interface DecompositionCoutDIY {
 // Décompose le coût DIY en ses composantes indépendantes. Chaque ligne de
 // materiel_necessaire (outil réutilisable ou matériau/consommable du projet) est
 // multipliée par la quantité du projet quand par_unite vaut true, puis exclue du total
-// si l'utilisateur a coché "déjà possédé" — le coût DIY peut donc tomber à 0 (hors
-// temps valorisé) si tout est déjà en sa possession. Le risque d'échec n'est
-// volontairement pas monétisé ici (on part du principe que le projet aboutit) : il
-// reste affiché à l'utilisateur uniquement sous forme de probabilité informative (voir
+// si l'utilisateur a coché "déjà possédé" — le coût DIY peut donc tomber à 0 si tout
+// est déjà en sa possession. Le temps amateur n'est jamais valorisé en euros ici (voir
+// determinerVerdict plus bas pour la raison). Le risque d'échec n'est volontairement
+// pas monétisé non plus (on part du principe que le projet aboutit) : il reste affiché
+// à l'utilisateur uniquement sous forme de probabilité informative (voir
 // probabiliteEchec).
-function calculerDecompositionDIY(input: CalculInput, tempsAmateurHeures: number): DecompositionCoutDIY {
-  const { projet, surface, valeurHoraire, materielDejaPossede } = input;
-  const mainOeuvre = valeurHoraire * tempsAmateurHeures;
+function calculerDecompositionDIY(input: CalculInput): DecompositionCoutDIY {
+  const { projet, surface, materielDejaPossede } = input;
 
   // Le matériau (consommable/pièce du projet, ex. peinture, carrelage, chaîne neuve)
   // passe avant les outils (équipement réutilisable) : c'est l'élément central du
@@ -45,13 +44,9 @@ function calculerDecompositionDIY(input: CalculInput, tempsAmateurHeures: number
   );
 
   return {
-    mainOeuvre,
     materielAAcheter,
     materielDetail,
-    total: {
-      min: materielAAcheter.min + mainOeuvre,
-      max: materielAAcheter.max + mainOeuvre,
-    },
+    total: materielAAcheter,
   };
 }
 
@@ -75,11 +70,15 @@ function milieu(f: Fourchette): number {
   return (f.min + f.max) / 2;
 }
 
-function determinerVerdict(economieMid: number, valeurHoraire: number, forcerProRecommande: boolean): Verdict {
+// Le temps amateur n'est jamais valorisé en euros (voir calculerDecompositionDIY) :
+// personne ne bricole en se facturant un taux horaire à soi-même, ce champ n'a donc
+// plus lieu d'exister dans le calcul (retiré en août 2026 après retour utilisateur).
+// Le verdict compare donc directement les deux coûts en euros.
+function determinerVerdict(economieMid: number, forcerProRecommande: boolean): Verdict {
   if (forcerProRecommande) {
     return "pro-recommande";
   }
-  if (economieMid < valeurHoraire * 2) {
+  if (economieMid < 0) {
     return "pro-recommande";
   }
   return "diy-recommande";
@@ -92,7 +91,7 @@ export function calculerComparaison(input: CalculInput): CalculResultat {
   const tempsAmateurEstimeHeures = tempsProEstimeHeures * projet.facteur_temps_amateur[niveau];
   const probabiliteEchec = projet.facteur_risque_reprise[niveau];
 
-  const decompositionDIY = calculerDecompositionDIY(input, tempsAmateurEstimeHeures);
+  const decompositionDIY = calculerDecompositionDIY(input);
   const coutTotalDIY = decompositionDIY.total;
   const coutTotalPro = calculerCoutTotalPro(input);
 
@@ -101,7 +100,7 @@ export function calculerComparaison(input: CalculInput): CalculResultat {
     max: coutTotalPro.max - coutTotalDIY.min,
   };
 
-  const verdict = determinerVerdict(milieu(economie), input.valeurHoraire, projet.verdict_pro_force === true);
+  const verdict = determinerVerdict(milieu(economie), projet.verdict_pro_force === true);
 
   // Affiché dès que du texte existe, indépendamment de niveau_risque : ce dernier mesure la
   // difficulté/le risque d'échec du geste, pas si une consigne réglementaire s'applique (ex.
@@ -114,7 +113,6 @@ export function calculerComparaison(input: CalculInput): CalculResultat {
     coutTotalDIY,
     coutTotalPro,
     economie,
-    coutMainOeuvre: decompositionDIY.mainOeuvre,
     coutMaterielAAcheter: decompositionDIY.materielAAcheter,
     materielDetail: decompositionDIY.materielDetail,
     tempsProEstimeHeures,

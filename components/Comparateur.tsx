@@ -22,9 +22,6 @@ export interface Guide {
   contenuFin: ReactNode;
 }
 
-// SMIC horaire net (référence objective, revalorisé au 1er juin 2026)
-const VALEUR_HORAIRE_PAR_DEFAUT = 9.74;
-
 // Persistance locale du matériel "déjà possédé", par projet : évite à l'utilisateur
 // de re-décocher les mêmes outils à chaque visite du même projet. Namespacée par
 // projetId (une case cochée pour la vidange n'a pas de sens pour le carrelage).
@@ -93,15 +90,13 @@ export default function Comparateur({
     quantiteParDefaut(projets.find((p) => p.id === (projetInitialId ?? projets[0]?.id)))
   );
   const niveau = NIVEAU_PAR_DEFAUT;
-  const [surHeuresDeTravail, setSurHeuresDeTravail] = useState(false);
-  const [valeurHoraire, setValeurHoraire] = useState(VALEUR_HORAIRE_PAR_DEFAUT);
   const [materielDejaPossede, setMaterielDejaPossede] = useState<Set<string>>(new Set());
   const [lienCopie, setLienCopie] = useState(false);
 
-  // Restaure un lien partagé (projet, quantité, temps valorisé, matériel déjà
-  // possédé) une fois hydraté côté client. Ne s'exécute qu'une fois : on lit l'état
-  // initial du formulaire directement dans l'URL plutôt que de synchroniser en
-  // continu, pour ne pas modifier l'historique de navigation à chaque saisie.
+  // Restaure un lien partagé (projet, quantité, matériel déjà possédé) une fois
+  // hydraté côté client. Ne s'exécute qu'une fois : on lit l'état initial du
+  // formulaire directement dans l'URL plutôt que de synchroniser en continu, pour ne
+  // pas modifier l'historique de navigation à chaque saisie.
   useEffect(() => {
     const etat = lireEtatDepuisUrl();
     const projetCibleId =
@@ -112,8 +107,6 @@ export default function Comparateur({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (projetCibleId !== projetId) setProjetId(projetCibleId);
     if (etat.surface !== undefined) setSurface(etat.surface);
-    if (etat.surHeuresDeTravail) setSurHeuresDeTravail(true);
-    if (etat.valeurHoraire !== undefined) setValeurHoraire(etat.valeurHoraire);
 
     if (etat.indicesPossedes) {
       const projetCible = projets.find((p) => p.id === projetCibleId);
@@ -131,8 +124,6 @@ export default function Comparateur({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const valeurHoraireEffective = surHeuresDeTravail ? valeurHoraire : 0;
-
   const projet = useMemo(() => projets.find((p) => p.id === projetId), [projets, projetId]);
   const usageOutils = useMemo(() => calculerUsageOutils(projets), [projets]);
 
@@ -142,10 +133,9 @@ export default function Comparateur({
       projet,
       surface,
       niveau,
-      valeurHoraire: valeurHoraireEffective,
       materielDejaPossede,
     });
-  }, [projet, surface, niveau, valeurHoraireEffective, materielDejaPossede]);
+  }, [projet, surface, niveau, materielDejaPossede]);
 
   function toggleMaterielPossede(nom: string) {
     setMaterielDejaPossede((precedent) => {
@@ -172,8 +162,6 @@ export default function Comparateur({
       projetId: projet.id,
       verrouillerProjet,
       surface,
-      surHeuresDeTravail,
-      valeurHoraire,
       indicesPossedes,
     });
   }
@@ -270,36 +258,21 @@ export default function Comparateur({
             />
           </label>
         )}
-
-        <div className="block sm:col-span-2">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded border-slate-300 accent-brand-600 dark:border-slate-600"
-              checked={surHeuresDeTravail}
-              onChange={(e) => setSurHeuresDeTravail(e.target.checked)}
-            />
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-              Je fais ce projet sur mes heures de travail
-            </span>
-          </label>
-
-          {surHeuresDeTravail && (
-            <label className="block mt-2">
-              <span className="text-sm text-slate-600 dark:text-slate-400">Valeur de votre temps (€/heure)</span>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                className="mt-1 w-full rounded-lg border border-slate-300 p-2 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                value={valeurHoraire}
-                onChange={(e) => setValeurHoraire(Number(e.target.value))}
-              />
-            </label>
-          )}
-        </div>
       </div>
 
+      {resultat && projet && (
+        <ResultatComparatif
+          resultat={resultat}
+          projet={projet}
+          materielDejaPossede={materielDejaPossede}
+          onToggleMaterielPossede={toggleMaterielPossede}
+          usageOutils={usageOutils}
+        />
+      )}
+
+      {/* Actions sur ce résultat (partage, favori, impression) : volontairement après
+          le résultat plutôt qu'avant — on partage/imprime une fois qu'on a vu ce qu'il
+          y a à partager, pas avant. */}
       {projet && (
         <div className="no-print flex flex-wrap items-center gap-2">
           <button
@@ -349,16 +322,6 @@ export default function Comparateur({
             Imprimer
           </button>
         </div>
-      )}
-
-      {resultat && projet && (
-        <ResultatComparatif
-          resultat={resultat}
-          projet={projet}
-          materielDejaPossede={materielDejaPossede}
-          onToggleMaterielPossede={toggleMaterielPossede}
-          usageOutils={usageOutils}
-        />
       )}
 
       {projet?.video_youtube_id && (

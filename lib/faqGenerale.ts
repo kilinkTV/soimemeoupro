@@ -20,7 +20,7 @@ export const GROUPES_FAQ: GroupeFaqGenerale[] = [
         id: "calcul-prix",
         question: "Comment sont calculés les prix affichés sur une fiche projet ?",
         reponse:
-          "Le coût DIY additionne le matériel à acheter (hors ce que vous possédez déjà) et le temps estimé, valorisé à votre taux horaire déclaré. Le coût professionnel vient d'une fourchette de prix tout compris par unité (m², pièce...), recoupée avec les taux horaires moyens constatés en France par métier. Le site recommande le DIY seulement si l'économie dépasse environ deux fois votre valeur horaire — sinon il recommande un professionnel par défaut, par prudence. Détail complet sur la page [méthodologie et sources](/methodologie).",
+          "Le coût DIY correspond au matériel à acheter (hors ce que vous possédez déjà) : le temps que ça vous prend n'est jamais converti en euros, il reste affiché à titre indicatif à côté du prix. Le coût professionnel vient d'une fourchette de prix tout compris par unité (m², pièce...), recoupée avec les taux horaires moyens constatés en France par métier. Le site recommande le DIY dès que le matériel à acheter coûte moins cher que l'intervention d'un professionnel — sinon il recommande un professionnel par défaut, par prudence. Détail complet sur la page [méthodologie et sources](/methodologie).",
       },
       {
         id: "tarifs-pro",
@@ -38,7 +38,7 @@ export const GROUPES_FAQ: GroupeFaqGenerale[] = [
         id: "diy-toujours-recommande",
         question: "Le DIY est-il toujours la solution recommandée par le site ?",
         reponse:
-          "Non. Le verdict dépend de votre valeur horaire déclarée et du projet : dès que l'économie estimée reste faible au regard de votre temps, le comparateur recommande un professionnel par défaut. Pour certains projets jugés trop risqués (électriques, structurels...), le verdict professionnel peut même être imposé indépendamment du calcul de coût.",
+          "Non. Le verdict dépend du projet : dès que le matériel à acheter en DIY coûte plus cher que l'intervention d'un professionnel, le comparateur recommande ce dernier. Pour certains projets jugés trop risqués (électriques, structurels...), le verdict professionnel peut même être imposé indépendamment du calcul de coût.",
       },
     ],
   },

@@ -10,7 +10,6 @@ export function apercuCoutDIY(projet: Projet): Fourchette {
     projet,
     surface: quantiteParDefaut(projet),
     niveau: NIVEAU_PAR_DEFAUT,
-    valeurHoraire: 0,
     materielDejaPossede: new Set(),
   });
   return resultat.coutTotalDIY;
@@ -23,7 +22,6 @@ export function apercuTempsDIYHeures(projet: Projet): number {
     projet,
     surface: quantiteParDefaut(projet),
     niveau: NIVEAU_PAR_DEFAUT,
-    valeurHoraire: 0,
     materielDejaPossede: new Set(),
   });
   return resultat.tempsAmateurEstimeHeures;

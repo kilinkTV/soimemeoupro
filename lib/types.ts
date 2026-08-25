@@ -72,7 +72,6 @@ export interface CalculInput {
   projet: Projet;
   surface: number;
   niveau: NiveauCompetence;
-  valeurHoraire: number;
   materielDejaPossede: Set<string>;
 }
 
@@ -113,10 +112,9 @@ export interface CalculResultat {
   coutTotalPro: Fourchette;
   economie: Fourchette;
   // Décomposition du coût DIY : le risque d'échec n'est pas monétisé (voir
-  // probabiliteEchec ci-dessous, affiché à titre informatif seulement). Si tout le
-  // matériel nécessaire est déjà possédé, coutMaterielAAcheter tombe à 0 et le coût
-  // DIY total se limite à la valorisation du temps (0 si non renseignée).
-  coutMainOeuvre: number;
+  // probabiliteEchec ci-dessous, affiché à titre informatif seulement). Le temps
+  // amateur n'est jamais valorisé en euros (voir lib/calcul.ts) : coutTotalDIY se
+  // limite au matériel à acheter, qui tombe à 0 si tout est déjà possédé.
   coutMaterielAAcheter: Fourchette;
   // Détail par ligne (coût déjà multiplié par la quantité du projet), pour l'affichage
   // de la liste cochable "Matériel nécessaire".

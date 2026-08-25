@@ -126,94 +126,10 @@ export default function ResultatComparatif({
 
   return (
     <div className="space-y-4">
-      <div className={`rounded-2xl border p-4 shadow-sm ${verdict.classe}`}>
-        <p className="font-semibold text-lg">{verdict.titre}</p>
-        <p className="text-sm mt-1">
-          {economie.intro} <strong>≈ {economie.montant}</strong>{" "}
-          {/* Pas d'opacité ici : sur les fonds teintés (vert/ambre) de cette carte, une
-              opacité réduite peut faire passer le texte sous le seuil de contraste WCAG
-              (vérifié : ratio 4.08 avec opacity-70 sur fond ambré clair, sous les 4.5
-              requis) — la couleur héritée à pleine opacité reste toujours conforme. */}
-          <span>({economie.fourchette} selon les devis)</span>
-        </p>
-      </div>
-
-      <Link
-        href="/methodologie"
-        className="no-print inline-block text-xs text-slate-500 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-brand-700 hover:decoration-brand-400 dark:text-slate-400 dark:decoration-slate-600 dark:hover:text-brand-400"
-      >
-        D&apos;où viennent ces chiffres ?
-      </Link>
-
-      {resultat.avertissementSecurite && (
-        <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-900 text-sm dark:border-red-800 dark:bg-red-950/50 dark:text-red-100">
-          <p className="font-semibold mb-1">Point de vigilance réglementaire</p>
-          <p>{resultat.avertissementSecurite}</p>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-slate-900 ${diyGagnant ? CARTE_GAGNANTE["diy-recommande"].carte : classesCarteNeutre}`}>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Faire soi-même (DIY)</p>
-            {diyGagnant && (
-              <span className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${CARTE_GAGNANTE["diy-recommande"].badge}`}>
-                Recommandé
-              </span>
-            )}
-          </div>
-          <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">≈ {formatEuros(milieu(resultat.coutTotalDIY))}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{formatFourchette(resultat.coutTotalDIY)} selon les devis</p>
-
-          <ul className="mt-3 space-y-0.5 text-xs text-slate-500 dark:text-slate-400">
-            <li>
-              Matériel à acheter : {formatFourchette(resultat.coutMaterielAAcheter)}
-              {toutDejaPossede && " (tout déjà possédé)"}
-            </li>
-            {resultat.coutMainOeuvre > 0 && <li>Votre temps valorisé : {formatEuros(resultat.coutMainOeuvre)}</li>}
-          </ul>
-
-          <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-            <IconeHorloge className="h-4 w-4 shrink-0" />
-            Temps estimé : {formatHeures(resultat.tempsAmateurEstimeHeures)}
-          </p>
-          {formatDureeEnJours(resultat.tempsAmateurEstimeHeures) && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {formatDureeEnJours(resultat.tempsAmateurEstimeHeures)}
-            </p>
-          )}
-          <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-            <IconeAlerte className="h-4 w-4 shrink-0" />
-            Risque d&apos;échec nécessitant un pro en rattrapage : {Math.round(resultat.probabiliteEchec * 100)} %
-          </p>
-        </div>
-
-        <div className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-slate-900 ${!diyGagnant ? CARTE_GAGNANTE["pro-recommande"].carte : classesCarteNeutre}`}>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Faire appel à un artisan</p>
-            {!diyGagnant && (
-              <span className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${CARTE_GAGNANTE["pro-recommande"].badge}`}>
-                Recommandé
-              </span>
-            )}
-          </div>
-          <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">≈ {formatEuros(milieu(resultat.coutTotalPro))}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{formatFourchette(resultat.coutTotalPro)} selon les devis</p>
-
-          <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-            <IconeHorloge className="h-4 w-4 shrink-0" />
-            Temps estimé : {formatHeures(resultat.tempsProEstimeHeures)}
-          </p>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Temps supplémentaire si DIY : {formatHeures(resultat.tempsPerduSupplementaireHeures)}
-          </p>
-
-          <div className="no-print">
-            <TrouverArtisan categorie={projet.categorie} sousCategorie={projet.sous_categorie} />
-          </div>
-        </div>
-      </div>
-
+      {/* Ordre volontaire : matériel (ce qu'on a déjà) → comparaison chiffrée → verdict,
+          plutôt que le verdict en premier — on part de ce que l'utilisateur possède,
+          puis on construit le raisonnement, et le verdict arrive en conclusion plutôt
+          qu'en affirmation à prendre pour argent comptant avant d'avoir vu le détail. */}
       {resultat.materielDetail.length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-sm font-semibold text-slate-700 mb-2 dark:text-slate-300">Matériel nécessaire</p>
@@ -286,7 +202,7 @@ export default function ResultatComparatif({
               <>
                 Total à acheter (décochez ce que vous possédez déjà) :{" "}
                 <strong>{formatFourchette(resultat.coutMaterielAAcheter)}</strong>, déjà inclus dans
-                le coût DIY ci-dessus.
+                le coût DIY ci-dessous.
               </>
             )}
           </p>
@@ -294,6 +210,93 @@ export default function ResultatComparatif({
             Liens affiliés (dont Amazon Partenaires) : ils peuvent nous rémunérer sans coût
             supplémentaire pour vous.
           </p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-slate-900 ${diyGagnant ? CARTE_GAGNANTE["diy-recommande"].carte : classesCarteNeutre}`}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400">Faire soi-même (DIY)</p>
+            {diyGagnant && (
+              <span className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${CARTE_GAGNANTE["diy-recommande"].badge}`}>
+                Recommandé
+              </span>
+            )}
+          </div>
+          <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">≈ {formatEuros(milieu(resultat.coutTotalDIY))}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{formatFourchette(resultat.coutTotalDIY)} selon les devis</p>
+
+          <ul className="mt-3 space-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <li>
+              Matériel à acheter : {formatFourchette(resultat.coutMaterielAAcheter)}
+              {toutDejaPossede && " (tout déjà possédé)"}
+            </li>
+          </ul>
+
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <IconeHorloge className="h-4 w-4 shrink-0" />
+            Temps estimé : {formatHeures(resultat.tempsAmateurEstimeHeures)}
+          </p>
+          {formatDureeEnJours(resultat.tempsAmateurEstimeHeures) && (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {formatDureeEnJours(resultat.tempsAmateurEstimeHeures)}
+            </p>
+          )}
+          <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <IconeAlerte className="h-4 w-4 shrink-0" />
+            Risque d&apos;échec nécessitant un pro en rattrapage : {Math.round(resultat.probabiliteEchec * 100)} %
+          </p>
+        </div>
+
+        <div className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-slate-900 ${!diyGagnant ? CARTE_GAGNANTE["pro-recommande"].carte : classesCarteNeutre}`}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400">Faire appel à un artisan</p>
+            {!diyGagnant && (
+              <span className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${CARTE_GAGNANTE["pro-recommande"].badge}`}>
+                Recommandé
+              </span>
+            )}
+          </div>
+          <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">≈ {formatEuros(milieu(resultat.coutTotalPro))}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{formatFourchette(resultat.coutTotalPro)} selon les devis</p>
+
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <IconeHorloge className="h-4 w-4 shrink-0" />
+            Temps estimé : {formatHeures(resultat.tempsProEstimeHeures)}
+          </p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Temps supplémentaire si DIY : {formatHeures(resultat.tempsPerduSupplementaireHeures)}
+          </p>
+
+          <div className="no-print">
+            <TrouverArtisan categorie={projet.categorie} sousCategorie={projet.sous_categorie} />
+          </div>
+        </div>
+      </div>
+
+      <div className={`rounded-2xl border p-4 shadow-sm ${verdict.classe}`}>
+        <p className="font-semibold text-lg">{verdict.titre}</p>
+        <p className="text-sm mt-1">
+          {economie.intro} <strong>≈ {economie.montant}</strong>{" "}
+          {/* Pas d'opacité ici : sur les fonds teintés (vert/ambre) de cette carte, une
+              opacité réduite peut faire passer le texte sous le seuil de contraste WCAG
+              (vérifié : ratio 4.08 avec opacity-70 sur fond ambré clair, sous les 4.5
+              requis) — la couleur héritée à pleine opacité reste toujours conforme. */}
+          <span>({economie.fourchette} selon les devis)</span>
+        </p>
+      </div>
+
+      <Link
+        href="/methodologie"
+        className="no-print inline-block text-xs text-slate-500 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-brand-700 hover:decoration-brand-400 dark:text-slate-400 dark:decoration-slate-600 dark:hover:text-brand-400"
+      >
+        D&apos;où viennent ces chiffres ?
+      </Link>
+
+      {resultat.avertissementSecurite && (
+        <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-900 text-sm dark:border-red-800 dark:bg-red-950/50 dark:text-red-100">
+          <p className="font-semibold mb-1">Point de vigilance réglementaire</p>
+          <p>{resultat.avertissementSecurite}</p>
         </div>
       )}
     </div>

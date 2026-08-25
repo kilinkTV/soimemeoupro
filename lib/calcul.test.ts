@@ -31,7 +31,6 @@ function creerInput(overrides: Partial<CalculInput> = {}): CalculInput {
     projet: creerProjet(),
     surface: 1,
     niveau: "intermediaire",
-    valeurHoraire: 0,
     materielDejaPossede: new Set<string>(),
     ...overrides,
   };
@@ -79,26 +78,27 @@ describe("calculerComparaison — coût matériel", () => {
     expect(resultat.materielDetail.map((m) => m.nom)).toEqual(["peinture", "rouleau"]);
   });
 
-  it("retombe à 0 quand tout le matériel est déjà possédé et le temps non valorisé", () => {
+  it("retombe à 0 quand tout le matériel est déjà possédé", () => {
     const projet = creerProjet({
       materiel_necessaire: [{ nom: "peinture", type: "materiau", prix_min: 10, prix_max: 20, par_unite: true }],
     });
     const resultat = calculerComparaison(
-      creerInput({ projet, valeurHoraire: 0, materielDejaPossede: new Set(["peinture"]) })
+      creerInput({ projet, materielDejaPossede: new Set(["peinture"]) })
     );
     expect(resultat.coutTotalDIY).toEqual({ min: 0, max: 0 });
   });
 });
 
-describe("calculerComparaison — main d'œuvre et temps", () => {
-  it("valorise le temps amateur (temps pro × facteur du niveau) à la valeur horaire choisie", () => {
+describe("calculerComparaison — temps", () => {
+  it("dérive le temps amateur du temps pro × facteur du niveau, sans jamais le valoriser en euros", () => {
     const projet = creerProjet({ temps_pro_heures_par_unite: 2, facteur_temps_amateur: { debutant: 3, intermediaire: 2, experimente: 1.5 } });
-    const resultat = calculerComparaison(creerInput({ projet, surface: 1, niveau: "intermediaire", valeurHoraire: 15 }));
-    // temps pro = 2h, temps amateur = 2h * 2 = 4h, main d'œuvre = 4h * 15€ = 60€
+    const resultat = calculerComparaison(creerInput({ projet, surface: 1, niveau: "intermediaire" }));
+    // temps pro = 2h, temps amateur = 2h * 2 = 4h — le temps amateur n'est jamais
+    // converti en euros (voir lib/calcul.ts) : personne ne bricole en se facturant un
+    // taux horaire à soi-même.
     expect(resultat.tempsProEstimeHeures).toBe(2);
     expect(resultat.tempsAmateurEstimeHeures).toBe(4);
     expect(resultat.tempsPerduSupplementaireHeures).toBe(2);
-    expect(resultat.coutMainOeuvre).toBe(60);
   });
 
   it("lit la probabilité d'échec dans facteur_risque_reprise au niveau choisi", () => {
@@ -131,20 +131,20 @@ describe("calculerComparaison — plancher forfaitaire pro (cout_pro_forfait_min
 });
 
 describe("calculerComparaison — verdict", () => {
-  it("recommande le DIY quand l'économie dépasse deux fois la valeur horaire", () => {
+  it("recommande le DIY quand l'économie est positive", () => {
     const projet = creerProjet({ cout_pro_unite: { min: 100, max: 100 }, temps_pro_heures_par_unite: 1, facteur_temps_amateur: { debutant: 1, intermediaire: 1, experimente: 1 } });
-    // pro = 100€, DIY = 0€ (pas de matériel, temps non valorisé) → économie 100€ >> 0
-    const resultat = calculerComparaison(creerInput({ projet, valeurHoraire: 0 }));
+    // pro = 100€, DIY = 0€ (pas de matériel) → économie 100€ > 0
+    const resultat = calculerComparaison(creerInput({ projet }));
     expect(resultat.verdict).toBe("diy-recommande");
   });
 
-  it("recommande le pro quand l'économie ne dépasse pas deux fois la valeur horaire", () => {
+  it("recommande le pro quand l'économie est négative", () => {
     const projet = creerProjet({
       cout_pro_unite: { min: 50, max: 50 },
-      materiel_necessaire: [{ nom: "matériau", type: "materiau", prix_min: 40, prix_max: 40, par_unite: true }],
+      materiel_necessaire: [{ nom: "matériau", type: "materiau", prix_min: 80, prix_max: 80, par_unite: true }],
     });
-    // pro = 50€, DIY = 40€ de matériel → économie mid = 10€, en dessous de 2 × 15€ = 30€
-    const resultat = calculerComparaison(creerInput({ projet, valeurHoraire: 15 }));
+    // pro = 50€, DIY = 80€ de matériel → économie négative (-30€)
+    const resultat = calculerComparaison(creerInput({ projet }));
     expect(resultat.verdict).toBe("pro-recommande");
   });
 
@@ -153,7 +153,7 @@ describe("calculerComparaison — verdict", () => {
       cout_pro_unite: { min: 1000, max: 1000 },
       verdict_pro_force: true,
     });
-    const resultat = calculerComparaison(creerInput({ projet, valeurHoraire: 0 }));
+    const resultat = calculerComparaison(creerInput({ projet }));
     expect(resultat.verdict).toBe("pro-recommande");
   });
 });
