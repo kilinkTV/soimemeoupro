@@ -113,7 +113,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <span className="text-brand-600">soimemeoupro</span>
                 <span className="text-slate-900 dark:text-slate-100">.fr</span>
               </span>
-              <span className="block text-center text-[9px] font-bold tracking-wide sm:text-[11px]">
+              <span className="block max-w-[185px] text-center text-[11px] font-bold tracking-wide sm:max-w-none">
+                {/* max-w-[185px] sur mobile : force un retour à la ligne à deux lignes
+                    équilibrées plutôt que de rapetisser le texte en dessous d'une taille
+                    confortablement lisible (9px testé, trop petit) ou de le laisser
+                    retomber sur trois lignes avec "PRO" seul sur la dernière (sans
+                    max-width, le point de coupure naturel du navigateur est moins bon).
+                    Vérifié à 375px : deux lignes propres, aucun débordement. */}
                 <span className="text-slate-900 dark:text-slate-100">FAITES-LE </span>
                 <span className="text-brand-700 dark:text-brand-600">VOUS-MÊME</span>
                 <span className="text-slate-900 dark:text-slate-100"> OU FAITES APPEL À UN </span>
