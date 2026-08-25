@@ -59,7 +59,14 @@ export default function Comparateur({
   verrouillerProjet?: boolean;
   guides?: Record<string, Guide>;
 }) {
-  const [projetId, setProjetId] = useState(projetInitialId ?? projets[0]?.id ?? "");
+  // Sur le comparateur générique (pas de projetInitialId, ex. /comparateur atteint
+  // depuis le header sans être passé par une fiche projet), on ne présélectionne plus
+  // arbitrairement le premier projet du tableau : ça donnait l'impression trompeuse
+  // d'un résultat déjà pertinent avant même d'avoir choisi son propre projet. Reste
+  // vide jusqu'à un choix explicite (ou jusqu'à la restauration d'un lien partagé, ci-
+  // dessous). Sur une fiche projet verrouillée, projetInitialId est toujours fourni,
+  // donc inchangé.
+  const [projetId, setProjetId] = useState(projetInitialId ?? "");
   const projetsParCategorie: Record<string, Projet[]> = {
     auto: projets.filter((p) => p.categorie === "auto"),
     maison: projets.filter((p) => p.categorie === "maison"),
@@ -86,9 +93,7 @@ export default function Comparateur({
     plomberie: "Plomberie",
     energie: "Énergie",
   };
-  const [surface, setSurface] = useState(() =>
-    quantiteParDefaut(projets.find((p) => p.id === (projetInitialId ?? projets[0]?.id)))
-  );
+  const [surface, setSurface] = useState(() => quantiteParDefaut(projets.find((p) => p.id === projetInitialId)));
   const niveau = NIVEAU_PAR_DEFAUT;
   const [materielDejaPossede, setMaterielDejaPossede] = useState<Set<string>>(new Set());
   const [lienCopie, setLienCopie] = useState(false);
@@ -218,6 +223,11 @@ export default function Comparateur({
                 setMaterielDejaPossede(chargerMaterielPossede(nouvelId));
               }}
             >
+              {projetId === "" && (
+                <option value="" disabled>
+                  — Choisissez un projet —
+                </option>
+              )}
               {Object.entries(projetsParCategorie).flatMap(([categorie, projetsCategorie]) => {
                 if (projetsCategorie.length === 0) return [];
                 const sousGroupes = new Map<string, Projet[]>();
