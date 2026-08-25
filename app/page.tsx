@@ -53,7 +53,12 @@ export default function HomePage() {
       <section className="relative overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-orange-50 p-8 dark:border-brand-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 sm:p-12">
         <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-900/20" aria-hidden="true" />
         <div className="relative space-y-5">
-          <span className="inline-flex items-center rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 dark:bg-brand-950 dark:text-brand-400">
+          {/* inline-block plutôt qu'inline-flex : ce badge n'a pas d'icône à aligner, et
+              en display:flex les espaces de chaque côté du compteur animé se
+              retrouvaient rognés au rendu (chaque bout de texte devient un flex item
+              distinct, dont les espaces de bord sont retirés) — texte collé à "201"
+              malgré des espaces bien présents dans le DOM. Repéré par l'utilisateur. */}
+          <span className="inline-block rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 dark:bg-brand-950 dark:text-brand-400">
             Comparateur gratuit · <NombreAnime valeur={tousLesProjets.length} /> projets chiffrés
           </span>
           <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-5xl lg:text-6xl">
