@@ -29,6 +29,7 @@ const CONFORAMA_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CONFORAMA_AFFILIATE_P
 const CDISCOUNT_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CDISCOUNT_AFFILIATE_PREFIX;
 const DARTY_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_DARTY_AFFILIATE_PREFIX;
 const PISCINE_CENTER_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_PISCINE_CENTER_AFFILIATE_PREFIX;
+const IMOU_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_IMOU_AFFILIATE_PREFIX;
 
 export function lienAmazon(recherche: string): string {
   const params = new URLSearchParams({ k: nomPourRecherche(recherche) });
@@ -140,6 +141,21 @@ export function lienPiscineCenter(): string {
   return cible;
 }
 
+// Imou (marque grand public de Dahua Technology, spécialisée caméras/portiers vidéo/
+// serrures connectées) est pertinent pour la catégorie Domotique — invitation directe
+// du marchand sur Awin (approbation immédiate, pas de candidature à valider), commission
+// meilleure que Boulanger/Darty donc affiché en premier pour cette catégorie. Contrairement
+// aux autres marchands Awin ci-dessus, leur préfixe de redirection utilise le paramètre
+// `ued=` et non `p=` (vérifié via leur Link Builder, août 2026) — sans incidence ici
+// puisque le préfixe complet (avec son paramètre) vient tel quel de la variable d'env.
+export function lienImou(recherche: string): string {
+  const cible = `https://store.imou.com/search?q=${encodeURIComponent(nomPourRecherche(recherche))}`;
+  if (IMOU_AFFILIATE_PREFIX) {
+    return `${IMOU_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
+  }
+  return cible;
+}
+
 export type Marchand =
   | "amazon"
   | "manomano"
@@ -149,7 +165,8 @@ export type Marchand =
   | "conforama"
   | "cdiscount"
   | "darty"
-  | "piscine-center";
+  | "piscine-center"
+  | "imou";
 
 // On n'a pas le droit de redistribuer les logos de ces marchands en tant que fichiers
 // du site (marques déposées) ; on affiche donc leur favicon public à la volée via le
@@ -165,6 +182,7 @@ export const MARCHANDS: Record<Marchand, { nom: string; domaine: string }> = {
   cdiscount: { nom: "Cdiscount", domaine: "cdiscount.com" },
   darty: { nom: "Darty", domaine: "darty.com" },
   "piscine-center": { nom: "Piscine Center", domaine: "piscine-center.net" },
+  imou: { nom: "Imou", domaine: "store.imou.com" },
 };
 
 // Taille demandée à Google, pas la taille d'affichage (fixée à 14px dans
@@ -181,8 +199,10 @@ export function faviconUrl(domaine: string, taille = 64): string {
 // projet — centralisé ici pour que la répartition catégorie → marchand reste à un seul
 // endroit plutôt que dupliquée dans chaque composant qui affiche des liens marchands.
 // Cdiscount sert de filet généraliste pour les catégories sans spécialiste identifié à
-// ce jour. Électroménager/Domotique ont deux enseignes concurrentes pertinentes
-// (Boulanger et Darty), affichées toutes les deux plutôt que de trancher arbitrairement.
+// ce jour. Électroménager a deux enseignes concurrentes pertinentes (Boulanger et Darty),
+// affichées toutes les deux plutôt que de trancher arbitrairement. Domotique a les mêmes
+// deux, plus Imou en tête de liste (meilleure commission, voir lienImou) — catégorie
+// séparée d'Électroménager pour permettre cet ordre différent entre les deux.
 // Piscine garde aussi Cdiscount en complément de Piscine Center : le lien de ce dernier
 // pointe vers la page d'accueil (pas de recherche produit ciblée, voir lienPiscineCenter),
 // donc Cdiscount reste utile pour une recherche vraiment ciblée en attendant.
@@ -198,8 +218,13 @@ export function marchandsCategoriels(categorie: Categorie, recherche: string): {
     case "auto":
       return [{ marchand: "norauto", href: lienNorauto() }];
     case "electromenager":
+      return [
+        { marchand: "boulanger", href: lienBoulanger(recherche) },
+        { marchand: "darty", href: lienDarty(recherche) },
+      ];
     case "domotique":
       return [
+        { marchand: "imou", href: lienImou(recherche) },
         { marchand: "boulanger", href: lienBoulanger(recherche) },
         { marchand: "darty", href: lienDarty(recherche) },
       ];
