@@ -142,18 +142,55 @@ export function lienPiscineCenter(): string {
 }
 
 // Imou (marque grand public de Dahua Technology, spécialisée caméras/portiers vidéo/
-// serrures connectées) est pertinent pour la catégorie Domotique — invitation directe
-// du marchand sur Awin (approbation immédiate, pas de candidature à valider), commission
-// meilleure que Boulanger/Darty donc affiché en premier pour cette catégorie. Contrairement
-// aux autres marchands Awin ci-dessus, leur préfixe de redirection utilise le paramètre
-// `ued=` et non `p=` (vérifié via leur Link Builder, août 2026) — sans incidence ici
-// puisque le préfixe complet (avec son paramètre) vient tel quel de la variable d'env.
+// alarme connectée) — invitation directe du marchand sur Awin (approbation immédiate,
+// pas de candidature à valider), commission meilleure que les autres marchands Awin
+// donc affiché en priorité (voir `marchandPrioritaire` plus bas — pas sur toute une
+// catégorie, seulement sur les articles précis où Imou a un vrai produit, cf.
+// `PRODUIT_IMOU_PAR_PROJET`). Contrairement aux autres marchands Awin ci-dessus, leur
+// préfixe de redirection utilise le paramètre `ued=` et non `p=` (vérifié via leur Link
+// Builder, août 2026) — sans incidence ici puisque le préfixe complet (avec son
+// paramètre) vient tel quel de la variable d'env.
 export function lienImou(recherche: string): string {
   const cible = `https://store.imou.com/search?q=${encodeURIComponent(nomPourRecherche(recherche))}`;
   if (IMOU_AFFILIATE_PREFIX) {
     return `${IMOU_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
   }
   return cible;
+}
+
+// Catalogue Imou vérifié manuellement sur store.imou.com (menus Sécurité intérieure/
+// extérieure, Protection d'entrée, Domotique, août 2026) : caméras, sonnettes vidéo,
+// alarme + capteurs d'ouverture, vannes thermostatiques de radiateur, prises intelligentes.
+// Pas d'outillage générique (perceuse, chevilles...), et absents de leur catalogue malgré
+// leur présence côté site : éclairage connecté, volet roulant connecté, programmateur
+// d'arrosage, thermostat connecté "classique" (type Netatmo/Nest — seule la vanne
+// thermostatique de radiateur existe chez Imou, un produit différent), serrure connectée.
+// On associe donc Imou à l'article précis (pas au projet entier : un projet Domotique
+// mélange le produit connecté avec de l'outillage générique — perceuse, tournevis,
+// chevilles... — qu'Imou ne vend pas) via son nom exact tel qu'il apparaît dans
+// `materiel_necessaire` (data/projets.json). Couplage fragile aux textes de ce fichier
+// (à resynchroniser si un de ces libellés est reformulé), mais nécessaire pour éviter
+// d'afficher Imou sur une recherche d'outillage qui renverrait des résultats vides/
+// hors-sujet sur leur site.
+const PRODUIT_IMOU_PAR_PROJET: Record<string, string> = {
+  "installation-camera-surveillance-connectee": "caméra connectée",
+  "installation-sonnette-connectee": "sonnette connectée",
+  "installation-alarme-connectee": "kit alarme connectée (centrale + capteurs)",
+  "installation-detecteur-ouverture-connecte": "détecteur d'ouverture connecté (aimant + capteur)",
+  "installation-tetes-thermostatiques-connectees":
+    "tête thermostatique connectée adaptée au raccord (M30x1,5 le plus courant)",
+  "installation-prises-interrupteurs-connectes": "prise ou interrupteur connecté",
+};
+
+// Marchand à afficher avant tous les autres (y compris Amazon/ManoMano) pour un article
+// donné d'un projet — pour l'instant uniquement Imou, meilleure commission que les autres
+// marchands Awin, sur les seuls articles listés dans PRODUIT_IMOU_PAR_PROJET ci-dessus.
+// `null` si aucun marchand prioritaire ne s'applique à cet article.
+export function marchandPrioritaire(projetId: string, recherche: string): { marchand: Marchand; href: string } | null {
+  if (PRODUIT_IMOU_PAR_PROJET[projetId] === recherche) {
+    return { marchand: "imou", href: lienImou(recherche) };
+  }
+  return null;
 }
 
 export type Marchand =
@@ -199,10 +236,11 @@ export function faviconUrl(domaine: string, taille = 64): string {
 // projet — centralisé ici pour que la répartition catégorie → marchand reste à un seul
 // endroit plutôt que dupliquée dans chaque composant qui affiche des liens marchands.
 // Cdiscount sert de filet généraliste pour les catégories sans spécialiste identifié à
-// ce jour. Électroménager a deux enseignes concurrentes pertinentes (Boulanger et Darty),
-// affichées toutes les deux plutôt que de trancher arbitrairement. Domotique a les mêmes
-// deux, plus Imou en tête de liste (meilleure commission, voir lienImou) — catégorie
-// séparée d'Électroménager pour permettre cet ordre différent entre les deux.
+// ce jour. Électroménager et Domotique ont deux enseignes concurrentes pertinentes
+// (Boulanger et Darty), affichées toutes les deux plutôt que de trancher arbitrairement.
+// Imou n'a pas sa place ici (pas un marchand de toute la catégorie Domotique, seulement de
+// quelques projets précis) : voir `marchandPrioritaire` ci-dessus, appelé séparément avec
+// l'id du projet plutôt que sa catégorie.
 // Piscine garde aussi Cdiscount en complément de Piscine Center : le lien de ce dernier
 // pointe vers la page d'accueil (pas de recherche produit ciblée, voir lienPiscineCenter),
 // donc Cdiscount reste utile pour une recherche vraiment ciblée en attendant.
@@ -218,13 +256,8 @@ export function marchandsCategoriels(categorie: Categorie, recherche: string): {
     case "auto":
       return [{ marchand: "norauto", href: lienNorauto() }];
     case "electromenager":
-      return [
-        { marchand: "boulanger", href: lienBoulanger(recherche) },
-        { marchand: "darty", href: lienDarty(recherche) },
-      ];
     case "domotique":
       return [
-        { marchand: "imou", href: lienImou(recherche) },
         { marchand: "boulanger", href: lienBoulanger(recherche) },
         { marchand: "darty", href: lienDarty(recherche) },
       ];

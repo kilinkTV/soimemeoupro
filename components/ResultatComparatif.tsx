@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { CalculResultat, Fourchette, Projet } from "@/lib/types";
-import { lienAmazon, lienManoMano, marchandsCategoriels } from "@/lib/affiliation";
+import { lienAmazon, lienManoMano, marchandPrioritaire, marchandsCategoriels } from "@/lib/affiliation";
 import { cleGroupementOutil, type UsageOutil } from "@/lib/outils";
 import { formatEuros } from "@/lib/format";
 import LienMarchand from "@/components/LienMarchand";
@@ -172,6 +172,7 @@ export default function ResultatComparatif({
               const nombreAutresProjets =
                 item.type === "outil" ? (usageOutils.get(cleGroupementOutil(item.nom))?.occurrences ?? 1) - 1 : 0;
               const specialises = marchandsCategoriels(projet.categorie, item.nom);
+              const prioritaire = marchandPrioritaire(projet.id, item.nom);
               return (
                 <li key={item.nom} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                   <span className="flex flex-wrap items-center gap-2">
@@ -197,6 +198,13 @@ export default function ResultatComparatif({
                     )}
                   </span>
                   <span className="no-print flex flex-wrap gap-2">
+                    {prioritaire && (
+                      <LienMarchand
+                        marchand={prioritaire.marchand}
+                        href={prioritaire.href}
+                        className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400"
+                      />
+                    )}
                     <LienMarchand
                       marchand="amazon"
                       href={lienAmazon(item.nom)}
