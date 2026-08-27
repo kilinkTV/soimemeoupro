@@ -95,6 +95,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             (lib/affiliation.ts::faviconUrl) — hint léger, pas de vraie connexion. */}
         <link rel="preconnect" href="https://www.youtube-nocookie.com" />
         <link rel="dns-prefetch" href="https://www.gstatic.com" />
+        {/* Balise statique de vérification de propriété AdSense : contrairement au
+            script adsbygoogle.js (chargé par AdsenseLoader uniquement après consentement
+            publicitaire, conformément au RGPD), cette balise doit être présente dès le
+            premier chargement pour que le robot de revue Google la détecte même quand
+            personne n'a encore consenti aux cookies pub. */}
+        {adsenseClientId && <meta name="google-adsense-account" content={adsenseClientId} />}
         {adsenseClientId && <AdsenseLoader clientId={adsenseClientId} />}
       </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
