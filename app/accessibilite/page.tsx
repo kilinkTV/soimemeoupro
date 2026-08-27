@@ -25,8 +25,8 @@ export default function AccessibilitePage() {
           L&apos;obligation légale de publier une déclaration d&apos;accessibilité (article 47 de la loi n° 2005-102
           du 11 février 2005, décret n° 2019-768) s&apos;applique en France aux organismes publics ainsi qu&apos;aux
           entreprises privées dont le chiffre d&apos;affaires dépasse 250 millions d&apos;euros — ce site, édité par
-          un particulier sans activité commerciale, n&apos;entre pas dans ce champ. Cette page est publiée par souci
-          de transparence, l&apos;obligation légale ne s&apos;appliquant pas à ce jour.
+          une entreprise individuelle très en-deçà de ce seuil, n&apos;entre pas dans ce champ. Cette page est
+          publiée par souci de transparence, l&apos;obligation légale ne s&apos;appliquant pas à ce jour.
         </p>
       </section>
 

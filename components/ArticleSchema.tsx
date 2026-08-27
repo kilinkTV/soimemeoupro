@@ -6,9 +6,9 @@ import { SITE_URL } from "@/lib/site";
 // Pas de datePublished : aucune date de publication réelle n'est suivie par article
 // (seule la date de build/déploiement l'est, via dateMajISO), donc en inventer une
 // serait trompeur plutôt qu'informatif.
-// author = l'Organization (pas de Person) : le site est édité par un particulier qui
-// préserve son anonymat (voir mentions-legales), cohérent avec le "Par l'équipe
-// Soi-même ou Pro" déjà affiché à côté de ce schema sur la page.
+// author = l'Organization (pas de Person) : cohérent avec le "Par l'équipe
+// Soi-même ou Pro" déjà affiché à côté de ce schema sur la page (voir
+// mentions-legales pour l'identité de l'éditeur, kilink web / Benjamin Versini).
 export default function ArticleSchema({
   titre,
   description,

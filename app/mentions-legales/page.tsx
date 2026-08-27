@@ -18,13 +18,13 @@ export default function MentionsLegalesPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Éditeur du site</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Statut : particulier, site édité à titre non professionnel (aucune activité commerciale à ce jour).
+          kilink web — Benjamin Versini, entrepreneur individuel.
           <br />
-          Conformément à l&apos;article 6-III de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans
-          l&apos;économie numérique (LCEN), l&apos;éditeur d&apos;un site non professionnel peut préserver son
-          anonymat vis-à-vis du public : son identité complète a été communiquée à l&apos;hébergeur ci-dessous, qui
-          la conserve de façon confidentielle et ne peut la communiquer qu&apos;à l&apos;autorité judiciaire, sur
-          réquisition.
+          Immatriculé au Registre du Commerce et des Sociétés de Grenoble sous le n° 109 099 127.
+          <br />
+          SIRET (établissement principal) : 109 099 127 00010.
+          <br />
+          Adresse : 23 Bis Rue Moyrand, 38100 Grenoble, France.
           <br />
           Contact : benjmug@gmail.com
         </p>
@@ -33,7 +33,8 @@ export default function MentionsLegalesPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Directeur de la publication</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          L&apos;éditeur du site (voir ci-dessus), à titre non professionnel.
+          Benjamin Versini, en qualité d&apos;entrepreneur individuel exploitant kilink web (voir «&nbsp;Éditeur du
+          site&nbsp;» ci-dessus).
         </p>
       </section>
 
