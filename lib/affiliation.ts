@@ -186,15 +186,15 @@ export function faviconUrl(domaine: string, taille = 64): string {
 // Piscine garde aussi Cdiscount en complément de Piscine Center : le lien de ce dernier
 // pointe vers la page d'accueil (pas de recherche produit ciblée, voir lienPiscineCenter),
 // donc Cdiscount reste utile pour une recherche vraiment ciblée en attendant.
-// Ameublement n'a plus de cas dédié : Conforama n'a aucun programme d'affiliation actif
-// sur Awin (vérifié août 2026, répertoire annonceurs — aucun résultat pertinent pour
-// "conforama"), donc la catégorie retombe sur le filet généraliste Cdiscount comme les
-// autres catégories sans spécialiste. `lienConforama` reste défini plus haut, prêt à être
-// rebranché si un programme redevient disponible (chez Awin ou un autre réseau).
+// Ameublement et Vélo n'ont plus de cas dédié : Conforama et Decathlon n'ont aucun
+// programme d'affiliation actif sur Awin (vérifié août 2026, répertoire annonceurs —
+// aucun résultat pertinent ; Decathlon est passé chez Rakuten Advertising sous le nom
+// "Decathlon National", un réseau tiers non ouvert pour un seul marchand), donc ces deux
+// catégories retombent sur le filet généraliste Cdiscount comme les autres catégories
+// sans spécialiste. `lienConforama`/`lienDecathlon` restent définis plus haut, prêts à
+// être rebranchés si un programme redevient disponible sur un réseau déjà en place.
 export function marchandsCategoriels(categorie: Categorie, recherche: string): { marchand: Marchand; href: string }[] {
   switch (categorie) {
-    case "velo":
-      return [{ marchand: "decathlon", href: lienDecathlon(recherche) }];
     case "auto":
       return [{ marchand: "norauto", href: lienNorauto() }];
     case "electromenager":
