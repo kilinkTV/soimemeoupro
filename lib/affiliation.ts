@@ -186,6 +186,11 @@ export function faviconUrl(domaine: string, taille = 64): string {
 // Piscine garde aussi Cdiscount en complément de Piscine Center : le lien de ce dernier
 // pointe vers la page d'accueil (pas de recherche produit ciblée, voir lienPiscineCenter),
 // donc Cdiscount reste utile pour une recherche vraiment ciblée en attendant.
+// Ameublement n'a plus de cas dédié : Conforama n'a aucun programme d'affiliation actif
+// sur Awin (vérifié août 2026, répertoire annonceurs — aucun résultat pertinent pour
+// "conforama"), donc la catégorie retombe sur le filet généraliste Cdiscount comme les
+// autres catégories sans spécialiste. `lienConforama` reste défini plus haut, prêt à être
+// rebranché si un programme redevient disponible (chez Awin ou un autre réseau).
 export function marchandsCategoriels(categorie: Categorie, recherche: string): { marchand: Marchand; href: string }[] {
   switch (categorie) {
     case "velo":
@@ -198,8 +203,6 @@ export function marchandsCategoriels(categorie: Categorie, recherche: string): {
         { marchand: "boulanger", href: lienBoulanger(recherche) },
         { marchand: "darty", href: lienDarty(recherche) },
       ];
-    case "ameublement":
-      return [{ marchand: "conforama", href: lienConforama(recherche) }];
     case "piscine":
       return [
         { marchand: "piscine-center", href: lienPiscineCenter() },
