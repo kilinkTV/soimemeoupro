@@ -45,9 +45,9 @@ Puis ouvrir http://localhost:3000
 - `lib/articles.ts` — lecture des articles MDX (frontmatter + contenu)
 - `lib/affiliation.ts` — génération des liens Amazon + marchand(s)
   spécialisé(s) par catégorie (`marchandsCategoriels()`) : Norauto (Auto & Moto),
-  Piscine Center + Cdiscount (Piscine), Cdiscount (filet généraliste pour toutes les
-  autres catégories, dont Électroménager/Domotique/Ameublement/Vélo, en attendant un
-  spécialiste). `nomPourRecherche()` nettoie le nom avant de l'envoyer en
+  Electrodepot (Électroménager/Domotique), Cdiscount (filet généraliste pour toutes
+  les autres catégories, dont Piscine/Ameublement/Vélo, en attendant un spécialiste).
+  `nomPourRecherche()` nettoie le nom avant de l'envoyer en
   recherche à ces marchands (retire les parenthèses et les qualificatifs "adapté(e)
   (s)", "si nécessaire", "selon ..." qui n'ont de sens que dans la liste "Matériel
   nécessaire" affichée à l'utilisateur, pas dans une recherche produit) — le libellé
@@ -222,25 +222,30 @@ Puis ouvrir http://localhost:3000
   catégorie `"ameublement"`.
 - **Cdiscount** (nouveau, août 2026) : marchand généraliste (comme Amazon) affiché
   uniquement sur les catégories sans spécialiste dédié — Maison, Jardin, Piscine,
-  Électricité, Plomberie, Énergie — pour servir de filet sans surcharger les autres
-  catégories de liens redondants. Programme actif via Awin (commissions 2 à 8 %
-  selon catégorie). URL de recherche vérifiée manuellement :
+  Ameublement, Vélo, Électricité, Plomberie, Énergie — pour servir de filet sans
+  surcharger les autres catégories de liens redondants. Programme actif via Awin
+  (commissions 2 à 8 % selon catégorie). URL de recherche vérifiée manuellement :
   `/search/10/<requête, espaces en "+">.html`. À renseigner dans
   `NEXT_PUBLIC_CDISCOUNT_AFFILIATE_PREFIX`.
-- **Piscine Center** (nouveau, août 2026) : pertinent pour la catégorie Piscine —
-  programme d'affiliation self-service confirmé ("Piscine Center CPA" sur le réseau
-  [Kwanko](https://www.kwanko.com/), rémunération à partir de 4,5 % par vente selon
-  les sources publiques). Contrairement aux autres marchands intégrés, leur moteur de
-  recherche est un widget JS tiers (Doofinder) sans URL de résultats à paramètre de
-  requête exploitable (vérifié manuellement : ni le formulaire natif PrestaShop, ni
-  une recherche classique au clavier ne changent l'URL de la page, tout se joue en
-  overlay AJAX) — le lien pointe donc vers la page d'accueil en attendant, affiché en
-  complément de Cdiscount plutôt qu'à sa place. À renseigner dans
-  `NEXT_PUBLIC_PISCINE_CENTER_AFFILIATE_PREFIX`. Une fois le compte Kwanko approuvé,
-  leur générateur de liens donnera probablement une URL de recherche exploitable.
+- **Electrodepot** (nouveau, septembre 2026) : pertinent pour Électroménager et
+  Domotique — remplace Boulanger (introuvable sur Awin/Effiliation) et Darty
+  (demande refusée le 31/08/2026). Programme trouvé sur Effiliation, demande
+  d'affiliation lancée le 03/09/2026. URL de recherche vérifiée manuellement (moteur
+  Magento) : `/catalogsearch/result/?q=<requête>`. À renseigner dans
+  `NEXT_PUBLIC_ELECTRODEPOT_AFFILIATE_PREFIX` une fois le compte approuvé. Le lien ne
+  s'affiche que sur les catégories `"electromenager"` et `"domotique"`.
+- **Alarme-piscine.com** (nouveau, septembre 2026) : spécialiste des 4 dispositifs de
+  sécurité piscine reconnus par la loi n° 2003-9 (alarme, barrière, bâche/couverture,
+  abri/volet). Programme trouvé sur Effiliation, demande d'affiliation lancée le
+  03/09/2026. URL de recherche vérifiée manuellement (moteur PrestaShop) :
+  `/recherche?controller=search&s=<requête>`. À renseigner dans
+  `NEXT_PUBLIC_ALARME_PISCINE_AFFILIATE_PREFIX`. Affiché en priorité (pas sur toute la
+  catégorie Piscine, leur catalogue étant spécialisé sécurité) sur les 3 articles
+  listés dans `PRODUIT_ALARME_PISCINE_PAR_PROJET` (`lib/affiliation.ts`), même
+  mécanique que Imou pour la Domotique — voir `marchandPrioritaire()` ci-dessous.
 
-La répartition catégorie → marchand(s) spécialisé(s) (Norauto/Piscine
-Center/Cdiscount) est centralisée dans
+La répartition catégorie → marchand(s) spécialisé(s) (Norauto/Electrodepot/Cdiscount)
+est centralisée dans
 `marchandsCategoriels()` (`lib/affiliation.ts`), appelée depuis
 `components/ResultatComparatif.tsx` — un seul endroit à modifier si la répartition
 doit changer, plutôt que dupliquée par composant. Chaque catégorie de
@@ -254,7 +259,7 @@ afficher un marchand hors sujet ni se retrouver sans aucun marchand spécialisé
   Botanic généraliste ; Gamm Vert apparaît comme marchand sur la plateforme
   multi-réseaux Winamaz mais sans confirmation d'un programme direct accessible) — à
   recontacter directement si l'un de ces réseaux en ouvre un. Piscine, en revanche,
-  a désormais un partenaire confirmé (Piscine Center, ci-dessus).
+  a désormais un partenaire confirmé pour la sécurité (Alarme-piscine.com, ci-dessus).
 - **Assurance habitation / garantie décennale** : pertinent surtout sur les pages
   salle de bain / toiture — pas encore de partenaire identifié ni intégré.
 
@@ -269,10 +274,10 @@ affilié approuvé. Le favicon est demandé à Google en taille 64px (`faviconUr
 affiché ensuite en 14px) plutôt que directement en 14px : à petite taille demandée,
 le service de Google renvoie parfois une icône générique grise (juste une lettre) au
 lieu du vrai logo (observé sur Amazon) ; en 64px il renvoie fiablement la vraie
-icône de marque, vérifié manuellement pour les 6 marchands intégrés. Une fois les
+icône de marque, vérifié manuellement pour les 7 marchands intégrés. Une fois les
 comptes Amazon Associates, Decathlon/Awin, Norauto/Effiliation, Conforama/Awin,
-Cdiscount/Awin et Piscine Center/Kwanko approuvés, remplacer les favicons par de
-vraies photos produit pour
+Cdiscount/Awin, Electrodepot/Effiliation et Alarme-piscine.com/Effiliation
+approuvés, remplacer les favicons par de vraies photos produit pour
 les ~280 entrées de `materiel_necessaire` de tous les projets, via l'API/le flux
 produit officiel (pas de scraping manuel).
 

@@ -25,7 +25,8 @@ const DECATHLON_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_DECATHLON_AFFILIATE_P
 const NORAUTO_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX;
 const CONFORAMA_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CONFORAMA_AFFILIATE_PREFIX;
 const CDISCOUNT_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CDISCOUNT_AFFILIATE_PREFIX;
-const PISCINE_CENTER_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_PISCINE_CENTER_AFFILIATE_PREFIX;
+const ELECTRODEPOT_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_ELECTRODEPOT_AFFILIATE_PREFIX;
+const ALARME_PISCINE_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_ALARME_PISCINE_AFFILIATE_PREFIX;
 const IMOU_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_IMOU_AFFILIATE_PREFIX;
 
 export function lienAmazon(recherche: string): string {
@@ -77,10 +78,10 @@ export function lienConforama(recherche: string): string {
 
 // Cdiscount est un marchand généraliste (comme Amazon) : on ne l'affiche que sur les
 // catégories qui n'ont pas déjà un marchand spécialisé plus pertinent (Auto, servi par
-// Norauto), pour servir de filet sur toutes les autres (y compris en complément de
-// Piscine Center sur Piscine, voir `marchandsCategoriels` plus bas) sans surcharger les
-// pages avec des liens redondants. Leur programme d'affiliation passe par Awin. URL de
-// recherche vérifiée manuellement : /search/10/<requête, espaces en "+">.html.
+// Norauto ; Électroménager/Domotique, servies par Electrodepot), pour servir de filet
+// sur toutes les autres sans surcharger les pages avec des liens redondants. Leur
+// programme d'affiliation passe par Awin. URL de recherche vérifiée manuellement :
+// /search/10/<requête, espaces en "+">.html.
 export function lienCdiscount(recherche: string): string {
   const cible = `https://www.cdiscount.com/search/10/${encodeURIComponent(nomPourRecherche(recherche)).replace(/%20/g, "+")}.html`;
   if (CDISCOUNT_AFFILIATE_PREFIX) {
@@ -89,19 +90,29 @@ export function lienCdiscount(recherche: string): string {
   return cible;
 }
 
-// Piscine Center est pertinent pour la catégorie Piscine (leur programme d'affiliation
-// self-service "Piscine Center CPA" est confirmé actif sur le réseau Kwanko, août 2026).
-// Contrairement à Conforama/Cdiscount, leur moteur de recherche est un
-// widget JS tiers (Doofinder) qui n'expose aucune URL de résultats avec paramètre de
-// requête simple (testé : ni le formulaire natif PrestaShop `/recherche?...s=`, ni une
-// navigation classique au clic/Entrée ne changent l'URL — tout se joue en overlay AJAX).
-// Même logique que Norauto : on retombe sur la page d'accueil plutôt que deviner une URL
-// de recherche qui casserait silencieusement. À revoir une fois le compte Kwanko
-// approuvé : leurs outils de génération de liens donneront l'URL exacte à utiliser.
-export function lienPiscineCenter(): string {
-  const cible = "https://www.piscine-center.net/";
-  if (PISCINE_CENTER_AFFILIATE_PREFIX) {
-    return `${PISCINE_CENTER_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
+// Electrodepot est pertinent pour l'Électroménager et la Domotique (généraliste
+// discount, trouvé sur Effiliation, demande d'affiliation en cours septembre 2026 —
+// remplace Boulanger/Darty, indisponibles). URL de recherche vérifiée manuellement
+// (moteur Magento) : /catalogsearch/result/?q=<requête>.
+export function lienElectrodepot(recherche: string): string {
+  const cible = `https://www.electrodepot.fr/catalogsearch/result/?q=${encodeURIComponent(nomPourRecherche(recherche))}`;
+  if (ELECTRODEPOT_AFFILIATE_PREFIX) {
+    return `${ELECTRODEPOT_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
+  }
+  return cible;
+}
+
+// Alarme-piscine.com — spécialiste des 4 dispositifs de sécurité piscine reconnus par
+// la loi n° 2003-9 (alarme, barrière, bâche/couverture, abri/volet), trouvé sur
+// Effiliation, demande d'affiliation en cours septembre 2026. Affiché en priorité (voir
+// `marchandPrioritaire` plus bas — pas sur toute la catégorie Piscine, seulement sur les
+// articles précis listés dans `PRODUIT_ALARME_PISCINE_PAR_PROJET`, leur catalogue étant
+// spécialisé sécurité et pas de l'équipement piscine générique). URL de recherche
+// vérifiée manuellement (moteur PrestaShop) : /recherche?controller=search&s=<requête>.
+export function lienAlarmePiscine(recherche: string): string {
+  const cible = `https://www.alarme-piscine.com/recherche?controller=search&s=${encodeURIComponent(nomPourRecherche(recherche))}`;
+  if (ALARME_PISCINE_AFFILIATE_PREFIX) {
+    return `${ALARME_PISCINE_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
   }
   return cible;
 }
@@ -147,13 +158,30 @@ const PRODUIT_IMOU_PAR_PROJET: Record<string, string> = {
   "installation-prises-interrupteurs-connectes": "prise ou interrupteur connecté",
 };
 
+// Catalogue sécurité piscine d'alarme-piscine.com vérifié manuellement (recherche sur
+// alarme-piscine.com, septembre 2026) : alarmes homologuées NF P90-307, barrières NF
+// P90-306, volets roulants de piscine. On associe donc chacun de ces 3 articles précis
+// (pas toute la catégorie Piscine, qui contient aussi de l'équipement générique —
+// pompe, liner, éclairage... — hors du rayon de ce marchand) via son nom exact tel qu'il
+// apparaît dans `materiel_necessaire` (data/projets.json). Même couplage fragile aux
+// textes de ce fichier que PRODUIT_IMOU_PAR_PROJET ci-dessus.
+const PRODUIT_ALARME_PISCINE_PAR_PROJET: Record<string, string> = {
+  "alarme-piscine-enterree": "alarme de piscine homologuée NF P90-307",
+  "barriere-securite-piscine-enterree": "kit barrière de sécurité NF P90-306 (panneaux + portillon)",
+  "installation-volet-roulant-piscine": "volet roulant piscine (kit)",
+};
+
 // Marchand à afficher avant tous les autres (y compris Amazon) pour un article
-// donné d'un projet — pour l'instant uniquement Imou, meilleure commission que les autres
-// marchands Awin, sur les seuls articles listés dans PRODUIT_IMOU_PAR_PROJET ci-dessus.
+// donné d'un projet — Imou (domotique, meilleure commission que les autres marchands
+// Awin) et alarme-piscine.com (sécurité piscine, spécialiste plus pertinent qu'un
+// généraliste), sur les seuls articles listés dans les deux maps ci-dessus.
 // `null` si aucun marchand prioritaire ne s'applique à cet article.
 export function marchandPrioritaire(projetId: string, recherche: string): { marchand: Marchand; href: string } | null {
   if (PRODUIT_IMOU_PAR_PROJET[projetId] === recherche) {
     return { marchand: "imou", href: lienImou(recherche) };
+  }
+  if (PRODUIT_ALARME_PISCINE_PAR_PROJET[projetId] === recherche) {
+    return { marchand: "alarme-piscine", href: lienAlarmePiscine(recherche) };
   }
   return null;
 }
@@ -164,7 +192,8 @@ export type Marchand =
   | "norauto"
   | "conforama"
   | "cdiscount"
-  | "piscine-center"
+  | "electrodepot"
+  | "alarme-piscine"
   | "imou";
 
 // On n'a pas le droit de redistribuer les logos de ces marchands en tant que fichiers
@@ -177,7 +206,8 @@ export const MARCHANDS: Record<Marchand, { nom: string; domaine: string }> = {
   norauto: { nom: "Norauto", domaine: "norauto.fr" },
   conforama: { nom: "Conforama", domaine: "conforama.fr" },
   cdiscount: { nom: "Cdiscount", domaine: "cdiscount.com" },
-  "piscine-center": { nom: "Piscine Center", domaine: "piscine-center.net" },
+  electrodepot: { nom: "Electro Dépôt", domaine: "electrodepot.fr" },
+  "alarme-piscine": { nom: "Alarme-piscine.com", domaine: "alarme-piscine.com" },
   imou: { nom: "Imou", domaine: "store.imou.com" },
 };
 
@@ -199,27 +229,28 @@ export function faviconUrl(domaine: string, taille = 64): string {
 // Imou n'a pas sa place ici (pas un marchand de toute la catégorie Domotique, seulement de
 // quelques projets précis) : voir `marchandPrioritaire` ci-dessus, appelé séparément avec
 // l'id du projet plutôt que sa catégorie.
-// Piscine garde aussi Cdiscount en complément de Piscine Center : le lien de ce dernier
-// pointe vers la page d'accueil (pas de recherche produit ciblée, voir lienPiscineCenter),
-// donc Cdiscount reste utile pour une recherche vraiment ciblée en attendant.
-// Ameublement, Vélo, Électroménager et Domotique n'ont plus de cas dédié : Conforama et
-// Decathlon n'ont aucun programme d'affiliation actif sur Awin (vérifié août 2026,
-// répertoire annonceurs — aucun résultat pertinent ; Decathlon est passé chez Rakuten
-// Advertising sous le nom "Decathlon National", un réseau tiers non ouvert pour un seul
-// marchand), Boulanger est introuvable sur Awin/Effiliation, et Darty a refusé notre
-// demande d'affiliation (31/08/2026) — ces catégories retombent donc sur le filet
-// généraliste Cdiscount comme les autres catégories sans spécialiste. `lienConforama`/
-// `lienDecathlon` restent définis plus haut, prêts à être rebranchés si un programme
-// redevient disponible sur un réseau déjà en place.
+// Piscine n'a pas de cas dédié ici : Piscine Center a été retiré (leur lien ne pointait
+// que vers leur page d'accueil, faute de moteur de recherche exploitable, voir l'ancien
+// commentaire dans l'historique git) au profit d'Alarme-piscine.com, plus pertinent mais
+// affiché en marchand prioritaire sur des articles précis plutôt que sur toute la
+// catégorie (voir marchandPrioritaire ci-dessus) — Piscine retombe donc sur Cdiscount
+// comme les autres catégories sans spécialiste dédié à toute la catégorie.
+// Ameublement et Vélo n'ont plus de cas dédié : Conforama et Decathlon n'ont aucun
+// programme d'affiliation actif sur Awin (vérifié août 2026, répertoire annonceurs —
+// aucun résultat pertinent ; Decathlon est passé chez Rakuten Advertising sous le nom
+// "Decathlon National", un réseau tiers non ouvert pour un seul marchand), donc ces deux
+// catégories retombent sur le filet généraliste Cdiscount comme les autres catégories
+// sans spécialiste. `lienConforama`/`lienDecathlon` restent définis plus haut, prêts à
+// être rebranchés si un programme redevient disponible sur un réseau déjà en place.
+// Électroménager et Domotique ont Electrodepot (Boulanger était introuvable sur
+// Awin/Effiliation, Darty a refusé notre demande le 31/08/2026).
 export function marchandsCategoriels(categorie: Categorie, recherche: string): { marchand: Marchand; href: string }[] {
   switch (categorie) {
     case "auto":
       return [{ marchand: "norauto", href: lienNorauto() }];
-    case "piscine":
-      return [
-        { marchand: "piscine-center", href: lienPiscineCenter() },
-        { marchand: "cdiscount", href: lienCdiscount(recherche) },
-      ];
+    case "electromenager":
+    case "domotique":
+      return [{ marchand: "electrodepot", href: lienElectrodepot(recherche) }];
     default:
       return [{ marchand: "cdiscount", href: lienCdiscount(recherche) }];
   }
