@@ -22,7 +22,7 @@ export default function LienMesProjets() {
       href="/mes-projets"
       aria-label="Mes projets"
       title="Mes projets"
-      className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:text-slate-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
+      className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:border-brand-300 hover:text-brand-700 sm:h-9 sm:w-9 dark:border-slate-700 dark:text-slate-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
     >
       <IconeCoeur plein={false} />
       {!!nombreFavoris && (

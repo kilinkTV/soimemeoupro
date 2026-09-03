@@ -105,45 +105,58 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
         <header className="no-print sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/80">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-            <Link href="/" className="flex flex-col items-center shrink-0">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 sm:gap-x-4">
+            {/* Sur mobile, logo+nom tiennent sur une seule ligne (pas de tagline, cachée
+                ci-dessous) pour garder ce bloc compact : empilés verticalement avec la
+                tagline sur deux lignes, il occupait à lui seul près d'un écran entier —
+                gênant d'autant plus que le header est sticky (toujours affiché au scroll). */}
+            <Link href="/" className="flex shrink-0 items-center gap-1.5 sm:flex-col sm:gap-2">
               <Image
                 src="/logo-icon.png"
                 alt=""
                 width={323}
                 height={280}
                 priority
-                className="h-10 w-auto sm:h-12"
+                className="h-7 w-auto sm:h-10 md:h-12"
               />
-              <span className="mt-0.5 text-lg font-extrabold tracking-tight sm:text-xl">
-                <span className="text-brand-600">soimemeoupro</span>
-                <span className="text-slate-900 dark:text-slate-100">.fr</span>
-              </span>
-              <span className="block max-w-[185px] text-center text-[11px] font-bold tracking-wide sm:max-w-none">
-                {/* max-w-[185px] sur mobile : force un retour à la ligne à deux lignes
-                    équilibrées plutôt que de rapetisser le texte en dessous d'une taille
-                    confortablement lisible (9px testé, trop petit) ou de le laisser
-                    retomber sur trois lignes avec "PRO" seul sur la dernière (sans
-                    max-width, le point de coupure naturel du navigateur est moins bon).
-                    Vérifié à 375px : deux lignes propres, aucun débordement. */}
-                <span className="text-slate-900 dark:text-slate-100">FAITES-LE </span>
-                <span className="text-brand-700 dark:text-brand-600">VOUS-MÊME</span>
-                <span className="text-slate-900 dark:text-slate-100"> OU FAITES APPEL À UN </span>
-                <span className="text-brand-700 dark:text-brand-600">PRO</span>
+              <span className="flex flex-col sm:items-center">
+                <span className="text-sm font-extrabold tracking-tight sm:mt-0.5 sm:text-lg md:text-xl">
+                  <span className="text-brand-600">soimemeoupro</span>
+                  <span className="text-slate-900 dark:text-slate-100">.fr</span>
+                </span>
+                <span className="hidden text-center text-[11px] font-bold tracking-wide sm:block">
+                  <span className="text-slate-900 dark:text-slate-100">FAITES-LE </span>
+                  <span className="text-brand-700 dark:text-brand-600">VOUS-MÊME</span>
+                  <span className="text-slate-900 dark:text-slate-100"> OU FAITES APPEL À UN </span>
+                  <span className="text-brand-700 dark:text-brand-600">PRO</span>
+                </span>
               </span>
             </Link>
 
-            <BarreRecherche index={indexRecherche} />
-
-            <div className="ml-auto flex items-center gap-x-3 text-sm text-slate-600 dark:text-slate-400">
+            {/* order-2 + ml-auto : sur mobile, ces boutons rejoignent le logo sur la
+                première ligne (la recherche, forcée en ligne 2 juste après par
+                basis-full ci-dessous, ne les repousse pas). Boutons resserrés (gap,
+                padding, taille du texte) pour que le bloc logo + ce bloc tienne sur une
+                seule ligne à 375px de large plutôt que de basculer entièrement à la
+                ligne suivante faute de place. À partir de sm, l'ordre DOM normal reprend
+                (recherche entre logo et boutons) avec un espacement plus confortable. */}
+            <div className="order-2 ml-auto flex items-center gap-x-1.5 text-sm text-slate-600 sm:order-none sm:gap-x-3 dark:text-slate-400">
               <LienMesProjets />
               <ThemeToggle />
               <Link
                 href="/comparateur"
-                className="rounded-full bg-brand-600 px-4 py-1.5 font-semibold text-white shadow-sm shadow-brand-600/20 transition-colors hover:bg-brand-700"
+                className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-brand-600/20 transition-colors hover:bg-brand-700 sm:px-4 sm:text-sm"
               >
                 Comparateur
               </Link>
+            </div>
+
+            {/* basis-full force cette recherche sur sa propre ligne en dessous du logo
+                sur mobile (order-3 la place après le bloc logo+boutons) ; sm:contents
+                efface ce wrapper pour laisser BarreRecherche reprendre sa place normale
+                entre logo et boutons à partir de sm. */}
+            <div className="order-3 basis-full sm:order-none sm:contents">
+              <BarreRecherche index={indexRecherche} />
             </div>
           </div>
           <nav
