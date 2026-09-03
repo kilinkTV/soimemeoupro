@@ -2,9 +2,11 @@ import type { Categorie } from "@/lib/types";
 
 // Les noms de `materiel_necessaire` sont écrits pour être lus dans la liste "Matériel
 // nécessaire" (précis, avec leurs qualificatifs entre parenthèses ou en fin de phrase :
-// "(optionnel)", "(recommandé)", "(si nécessaire)", "adapté au véhicule"...), mais ces
-// qualificatifs n'ont rien à faire dans une recherche sur un site marchand — ils
-// produisent des résultats vides ou bizarres. On nettoie donc la requête envoyée aux
+// "(optionnel)", "(recommandé)", "(si nécessaire)", "adapté au véhicule", "homologuée
+// NF P90-307"...), mais ces qualificatifs n'ont rien à faire dans une recherche sur un
+// site marchand — ils produisent des résultats vides ou bizarres (constaté sur les
+// références de norme NF : trop précis pour la plupart des moteurs de recherche
+// marchands généralistes, aucun résultat). On nettoie donc la requête envoyée aux
 // marchands sans toucher au texte affiché à l'utilisateur (qui reste `item.nom` tel
 // quel dans ResultatComparatif.tsx/ProduitsPopulaires.tsx).
 export function nomPourRecherche(nom: string): string {
@@ -14,6 +16,8 @@ export function nomPourRecherche(nom: string): string {
   // consomme de toute façon jusqu'à la fin, la frontière n'est pas nécessaire.
   return nom
     .replace(/\s*\([^)]*\)/g, "") // tout le contenu entre parenthèses
+    .replace(/\s+homolog\S*\s+NF\s*[\w.-]*.*$/i, "") // "homologué(e)(s) NF <norme>" et ce qui suit
+    .replace(/\s+NF\s*[A-Z]?\d[\w.-]*.*$/i, "") // "NF <norme>" isolé hors parenthèses et ce qui suit
     .replace(/\s+adapté(e|es|s)?.*$/i, "") // "adapté(e)(s) ..." et ce qui suit
     .replace(/\s+si nécessaire.*$/i, "") // "si nécessaire" hors parenthèses
     .replace(/\s+selon\s+.*$/i, "") // "selon la marque/le modèle/..." hors parenthèses
