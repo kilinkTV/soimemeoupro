@@ -174,7 +174,10 @@ export default function ResultatComparatif({
               const specialises = marchandsCategoriels(projet.categorie, item.nom);
               const prioritaire = marchandPrioritaire(projet.id, item.nom);
               return (
-                <li key={item.nom} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <li
+                  key={item.nom}
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-100 pb-2 last:border-0 last:pb-0 dark:border-slate-800"
+                >
                   <span className="flex flex-wrap items-center gap-2">
                     {/* Toute la ligne (pas juste la case de 16px) est cliquable via ce
                         <label> : zone de contact bien plus confortable au tactile. */}
