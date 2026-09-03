@@ -45,9 +45,8 @@ Puis ouvrir http://localhost:3000
 - `lib/articles.ts` — lecture des articles MDX (frontmatter + contenu)
 - `lib/affiliation.ts` — génération des liens Amazon + marchand(s)
   spécialisé(s) par catégorie (`marchandsCategoriels()`) : Norauto (Auto & Moto),
-  Electrodepot (Électroménager/Domotique), Alltricks (Vélo), Cdiscount (filet
-  généraliste pour toutes les autres catégories, dont Piscine/Ameublement, en attendant
-  un spécialiste).
+  Alltricks (Vélo), Cdiscount (filet généraliste pour toutes les autres catégories, dont
+  Électroménager/Domotique/Piscine/Ameublement, en attendant un spécialiste).
   `nomPourRecherche()` nettoie le nom avant de l'envoyer en
   recherche à ces marchands (retire les parenthèses et les qualificatifs "adapté(e)
   (s)", "si nécessaire", "selon ..." qui n'ont de sens que dans la liste "Matériel
@@ -231,13 +230,11 @@ Puis ouvrir http://localhost:3000
   (commissions 2 à 8 % selon catégorie). URL de recherche vérifiée manuellement :
   `/search/10/<requête, espaces en "+">.html`. À renseigner dans
   `NEXT_PUBLIC_CDISCOUNT_AFFILIATE_PREFIX`.
-- **Electrodepot** (nouveau, septembre 2026) : pertinent pour Électroménager et
-  Domotique — remplace Boulanger (introuvable sur Awin/Effiliation) et Darty
-  (demande refusée le 31/08/2026). Programme trouvé sur Effiliation, demande
-  d'affiliation lancée le 03/09/2026. URL de recherche vérifiée manuellement (moteur
-  Magento) : `/catalogsearch/result/?q=<requête>`. À renseigner dans
-  `NEXT_PUBLIC_ELECTRODEPOT_AFFILIATE_PREFIX` une fois le compte approuvé. Le lien ne
-  s'affiche que sur les catégories `"electromenager"` et `"domotique"`.
+- **Electrodepot** : envisagé un temps pour Électroménager/Domotique (à la place de
+  Boulanger/Darty, indisponibles), mais **demande annulée le 03/09/2026** — le matériel
+  listé sur ces catégories (raccords, flexibles, petit outillage) ne correspond pas au
+  rayon d'un discounter de gros électroménager/TV comme Electrodepot. Ces deux
+  catégories retombent donc sur Cdiscount comme les autres sans spécialiste.
 - **Alarme-piscine.com** (nouveau, septembre 2026) : spécialiste des 4 dispositifs de
   sécurité piscine reconnus par la loi n° 2003-9 (alarme, barrière, bâche/couverture,
   abri/volet). Programme trouvé sur Effiliation, demande d'affiliation lancée le
@@ -248,8 +245,8 @@ Puis ouvrir http://localhost:3000
   listés dans `PRODUIT_ALARME_PISCINE_PAR_PROJET` (`lib/affiliation.ts`), même
   mécanique que Imou pour la Domotique — voir `marchandPrioritaire()` ci-dessous.
 
-La répartition catégorie → marchand(s) spécialisé(s) (Norauto/Electrodepot/Alltricks/
-Cdiscount) est centralisée dans
+La répartition catégorie → marchand(s) spécialisé(s) (Norauto/Alltricks/Cdiscount)
+est centralisée dans
 `marchandsCategoriels()` (`lib/affiliation.ts`), appelée depuis
 `components/ResultatComparatif.tsx` — un seul endroit à modifier si la répartition
 doit changer, plutôt que dupliquée par composant. Chaque catégorie de
@@ -278,11 +275,10 @@ affilié approuvé. Le favicon est demandé à Google en taille 64px (`faviconUr
 affiché ensuite en 14px) plutôt que directement en 14px : à petite taille demandée,
 le service de Google renvoie parfois une icône générique grise (juste une lettre) au
 lieu du vrai logo (observé sur Amazon) ; en 64px il renvoie fiablement la vraie
-icône de marque, vérifié manuellement pour les 8 marchands intégrés. Une fois les
+icône de marque, vérifié manuellement pour les 7 marchands intégrés. Une fois les
 comptes Amazon Associates, Norauto/Effiliation, Conforama/Awin, Cdiscount/Awin,
-Electrodepot/Effiliation, Alltricks/Awin(ou Effiliation) et
-Alarme-piscine.com/Effiliation approuvés, remplacer les favicons par de vraies
-photos produit pour
+Alltricks/Awin(ou Effiliation) et Alarme-piscine.com/Effiliation approuvés,
+remplacer les favicons par de vraies photos produit pour
 les ~280 entrées de `materiel_necessaire` de tous les projets, via l'API/le flux
 produit officiel (pas de scraping manuel).
 

@@ -26,7 +26,6 @@ const ALLTRICKS_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_ALLTRICKS_AFFILIATE_P
 const NORAUTO_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX;
 const CONFORAMA_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CONFORAMA_AFFILIATE_PREFIX;
 const CDISCOUNT_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CDISCOUNT_AFFILIATE_PREFIX;
-const ELECTRODEPOT_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_ELECTRODEPOT_AFFILIATE_PREFIX;
 const ALARME_PISCINE_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_ALARME_PISCINE_AFFILIATE_PREFIX;
 const IMOU_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_IMOU_AFFILIATE_PREFIX;
 
@@ -95,27 +94,14 @@ export function lienConforama(recherche: string): string {
 
 // Cdiscount est un marchand généraliste (comme Amazon) : on ne l'affiche que sur les
 // catégories qui n'ont pas déjà un marchand spécialisé plus pertinent (Auto, servi par
-// Norauto ; Électroménager/Domotique, servies par Electrodepot ; Vélo, servi par
-// Alltricks), pour servir de filet sur toutes les autres sans surcharger les pages avec
-// des liens redondants. Leur
-// programme d'affiliation passe par Awin. URL de recherche vérifiée manuellement :
-// /search/10/<requête, espaces en "+">.html.
+// Norauto ; Vélo, servi par Alltricks), pour servir de filet sur toutes les autres sans
+// surcharger les pages avec des liens redondants. Leur programme d'affiliation passe
+// par Awin. URL de recherche vérifiée manuellement : /search/10/<requête, espaces en
+// "+">.html.
 export function lienCdiscount(recherche: string): string {
   const cible = `https://www.cdiscount.com/search/10/${encodeURIComponent(nomPourRecherche(recherche)).replace(/%20/g, "+")}.html`;
   if (CDISCOUNT_AFFILIATE_PREFIX) {
     return `${CDISCOUNT_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
-  }
-  return cible;
-}
-
-// Electrodepot est pertinent pour l'Électroménager et la Domotique (généraliste
-// discount, trouvé sur Effiliation, demande d'affiliation en cours septembre 2026 —
-// remplace Boulanger/Darty, indisponibles). URL de recherche vérifiée manuellement
-// (moteur Magento) : /catalogsearch/result/?q=<requête>.
-export function lienElectrodepot(recherche: string): string {
-  const cible = `https://www.electrodepot.fr/catalogsearch/result/?q=${encodeURIComponent(nomPourRecherche(recherche))}`;
-  if (ELECTRODEPOT_AFFILIATE_PREFIX) {
-    return `${ELECTRODEPOT_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
   }
   return cible;
 }
@@ -210,7 +196,6 @@ export type Marchand =
   | "norauto"
   | "conforama"
   | "cdiscount"
-  | "electrodepot"
   | "alltricks"
   | "alarme-piscine"
   | "imou";
@@ -225,7 +210,6 @@ export const MARCHANDS: Record<Marchand, { nom: string; domaine: string }> = {
   norauto: { nom: "Norauto", domaine: "norauto.fr" },
   conforama: { nom: "Conforama", domaine: "conforama.fr" },
   cdiscount: { nom: "Cdiscount", domaine: "cdiscount.com" },
-  electrodepot: { nom: "Electro Dépôt", domaine: "electrodepot.fr" },
   alltricks: { nom: "Alltricks", domaine: "alltricks.fr" },
   "alarme-piscine": { nom: "Alarme-piscine.com", domaine: "alarme-piscine.com" },
   imou: { nom: "Imou", domaine: "store.imou.com" },
@@ -260,8 +244,12 @@ export function faviconUrl(domaine: string, taille = 64): string {
 // cette catégorie retombe sur le filet généraliste Cdiscount comme les autres catégories
 // sans spécialiste. `lienConforama` reste défini plus haut, prêt à être rebranché si un
 // programme redevient disponible sur un réseau déjà en place.
-// Électroménager et Domotique ont Electrodepot (Boulanger était introuvable sur
-// Awin/Effiliation, Darty a refusé notre demande le 31/08/2026). Vélo a Alltricks
+// Électroménager et Domotique n'ont pas de spécialiste dédié : Electrodepot avait été
+// intégré (Boulanger introuvable sur Awin/Effiliation, Darty refusé le 31/08/2026) puis
+// retiré sur décision de l'utilisateur (03/09/2026) — le matériel listé sur ces
+// catégories (raccords, flexibles, petit outillage...) ne correspond pas au rayon d'un
+// discounter d'électroménager comme Electrodepot (gros électroménager, TV...), donc ces
+// catégories retombent sur Cdiscount comme les autres sans spécialiste. Vélo a Alltricks
 // (Decathlon est passé chez Rakuten Advertising sous le nom "Decathlon National", un
 // réseau tiers non ouvert pour un seul marchand — `lienDecathlon` reste défini plus
 // haut, prêt à être rebranché si ça change).
@@ -269,9 +257,6 @@ export function marchandsCategoriels(categorie: Categorie, recherche: string): {
   switch (categorie) {
     case "auto":
       return [{ marchand: "norauto", href: lienNorauto() }];
-    case "electromenager":
-    case "domotique":
-      return [{ marchand: "electrodepot", href: lienElectrodepot(recherche) }];
     case "velo":
       return [{ marchand: "alltricks", href: lienAlltricks(recherche) }];
     default:
