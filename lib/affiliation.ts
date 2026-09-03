@@ -22,6 +22,7 @@ export function nomPourRecherche(nom: string): string {
 
 const AMAZON_TAG = process.env.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG;
 const DECATHLON_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_DECATHLON_AFFILIATE_PREFIX;
+const ALLTRICKS_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_ALLTRICKS_AFFILIATE_PREFIX;
 const NORAUTO_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX;
 const CONFORAMA_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CONFORAMA_AFFILIATE_PREFIX;
 const CDISCOUNT_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CDISCOUNT_AFFILIATE_PREFIX;
@@ -39,11 +40,27 @@ export function lienAmazon(recherche: string): string {
 
 // Decathlon est pertinent uniquement pour l'outillage vélo (leur programme d'affiliation
 // passe par Awin) : à n'appeler que pour les projets de catégorie "velo", pas pour
-// l'outillage générique.
+// l'outillage générique. Non utilisé actuellement dans `marchandsCategoriels` (Decathlon
+// n'a aucun programme d'affiliation actif sur Awin, voir plus bas — remplacé par
+// Alltricks) ; fonction gardée prête à être rebranchée si un programme redevient
+// disponible.
 export function lienDecathlon(recherche: string): string {
   const cible = `https://www.decathlon.fr/search?Ntt=${encodeURIComponent(nomPourRecherche(recherche))}`;
   if (DECATHLON_AFFILIATE_PREFIX) {
     return `${DECATHLON_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
+  }
+  return cible;
+}
+
+// Alltricks est le spécialiste vélo (VTT, route, pièces, accessoires) trouvé sur
+// Effiliation ou Awin (le réseau exact n'a pas d'importance ici, même mécanique de
+// préfixe), demande d'affiliation en cours septembre 2026 — devient le spécialiste de
+// la catégorie Vélo, à la place de Decathlon (indisponible). URL de recherche vérifiée
+// manuellement : /Acheter/<requête, espaces en "+">.
+export function lienAlltricks(recherche: string): string {
+  const cible = `https://www.alltricks.fr/Acheter/${encodeURIComponent(nomPourRecherche(recherche)).replace(/%20/g, "+")}`;
+  if (ALLTRICKS_AFFILIATE_PREFIX) {
+    return `${ALLTRICKS_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
   }
   return cible;
 }
@@ -78,8 +95,9 @@ export function lienConforama(recherche: string): string {
 
 // Cdiscount est un marchand généraliste (comme Amazon) : on ne l'affiche que sur les
 // catégories qui n'ont pas déjà un marchand spécialisé plus pertinent (Auto, servi par
-// Norauto ; Électroménager/Domotique, servies par Electrodepot), pour servir de filet
-// sur toutes les autres sans surcharger les pages avec des liens redondants. Leur
+// Norauto ; Électroménager/Domotique, servies par Electrodepot ; Vélo, servi par
+// Alltricks), pour servir de filet sur toutes les autres sans surcharger les pages avec
+// des liens redondants. Leur
 // programme d'affiliation passe par Awin. URL de recherche vérifiée manuellement :
 // /search/10/<requête, espaces en "+">.html.
 export function lienCdiscount(recherche: string): string {
@@ -193,6 +211,7 @@ export type Marchand =
   | "conforama"
   | "cdiscount"
   | "electrodepot"
+  | "alltricks"
   | "alarme-piscine"
   | "imou";
 
@@ -207,6 +226,7 @@ export const MARCHANDS: Record<Marchand, { nom: string; domaine: string }> = {
   conforama: { nom: "Conforama", domaine: "conforama.fr" },
   cdiscount: { nom: "Cdiscount", domaine: "cdiscount.com" },
   electrodepot: { nom: "Electro Dépôt", domaine: "electrodepot.fr" },
+  alltricks: { nom: "Alltricks", domaine: "alltricks.fr" },
   "alarme-piscine": { nom: "Alarme-piscine.com", domaine: "alarme-piscine.com" },
   imou: { nom: "Imou", domaine: "store.imou.com" },
 };
@@ -235,15 +255,16 @@ export function faviconUrl(domaine: string, taille = 64): string {
 // affiché en marchand prioritaire sur des articles précis plutôt que sur toute la
 // catégorie (voir marchandPrioritaire ci-dessus) — Piscine retombe donc sur Cdiscount
 // comme les autres catégories sans spécialiste dédié à toute la catégorie.
-// Ameublement et Vélo n'ont plus de cas dédié : Conforama et Decathlon n'ont aucun
-// programme d'affiliation actif sur Awin (vérifié août 2026, répertoire annonceurs —
-// aucun résultat pertinent ; Decathlon est passé chez Rakuten Advertising sous le nom
-// "Decathlon National", un réseau tiers non ouvert pour un seul marchand), donc ces deux
-// catégories retombent sur le filet généraliste Cdiscount comme les autres catégories
-// sans spécialiste. `lienConforama`/`lienDecathlon` restent définis plus haut, prêts à
-// être rebranchés si un programme redevient disponible sur un réseau déjà en place.
+// Ameublement n'a plus de cas dédié : Conforama n'a aucun programme d'affiliation actif
+// sur Awin (vérifié août 2026, répertoire annonceurs — aucun résultat pertinent), donc
+// cette catégorie retombe sur le filet généraliste Cdiscount comme les autres catégories
+// sans spécialiste. `lienConforama` reste défini plus haut, prêt à être rebranché si un
+// programme redevient disponible sur un réseau déjà en place.
 // Électroménager et Domotique ont Electrodepot (Boulanger était introuvable sur
-// Awin/Effiliation, Darty a refusé notre demande le 31/08/2026).
+// Awin/Effiliation, Darty a refusé notre demande le 31/08/2026). Vélo a Alltricks
+// (Decathlon est passé chez Rakuten Advertising sous le nom "Decathlon National", un
+// réseau tiers non ouvert pour un seul marchand — `lienDecathlon` reste défini plus
+// haut, prêt à être rebranché si ça change).
 export function marchandsCategoriels(categorie: Categorie, recherche: string): { marchand: Marchand; href: string }[] {
   switch (categorie) {
     case "auto":
@@ -251,6 +272,8 @@ export function marchandsCategoriels(categorie: Categorie, recherche: string): {
     case "electromenager":
     case "domotique":
       return [{ marchand: "electrodepot", href: lienElectrodepot(recherche) }];
+    case "velo":
+      return [{ marchand: "alltricks", href: lienAlltricks(recherche) }];
     default:
       return [{ marchand: "cdiscount", href: lienCdiscount(recherche) }];
   }

@@ -45,8 +45,9 @@ Puis ouvrir http://localhost:3000
 - `lib/articles.ts` — lecture des articles MDX (frontmatter + contenu)
 - `lib/affiliation.ts` — génération des liens Amazon + marchand(s)
   spécialisé(s) par catégorie (`marchandsCategoriels()`) : Norauto (Auto & Moto),
-  Electrodepot (Électroménager/Domotique), Cdiscount (filet généraliste pour toutes
-  les autres catégories, dont Piscine/Ameublement/Vélo, en attendant un spécialiste).
+  Electrodepot (Électroménager/Domotique), Alltricks (Vélo), Cdiscount (filet
+  généraliste pour toutes les autres catégories, dont Piscine/Ameublement, en attendant
+  un spécialiste).
   `nomPourRecherche()` nettoie le nom avant de l'envoyer en
   recherche à ces marchands (retire les parenthèses et les qualificatifs "adapté(e)
   (s)", "si nécessaire", "selon ..." qui n'ont de sens que dans la liste "Matériel
@@ -184,15 +185,18 @@ Puis ouvrir http://localhost:3000
   obtenir votre tag d'affiliation, le renseigner dans `.env.local` sous
   `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG`. Sans ce tag, les liens Amazon fonctionnent déjà
   (recherche produit) mais ne génèrent aucune commission.
-- **Decathlon** (nouveau, août 2026) : pertinent pour la catégorie Vélo (19 projets,
-  notre plus grosse catégorie) — Decathlon a un programme d'affiliation actif et en
-  self-service via [Awin](https://www.awin.com), avec des commissions documentées
-  (1 % publishers incentive, 3 % non-incentive). Une fois inscrit et approuvé, Awin
-  fournit une URL de redirection à préfixer — à renseigner dans
-  `NEXT_PUBLIC_DECATHLON_AFFILIATE_PREFIX`. Le lien
-  Decathlon (`lib/affiliation.ts`, `components/ResultatComparatif.tsx`) ne s'affiche
-  que sur les projets de catégorie `"velo"`, jamais sur les autres catégories où
-  Decathlon n'est pas un marchand pertinent.
+- **Decathlon** : avait un programme d'affiliation actif sur Awin (documenté ci-dessous
+  dans l'historique), mais n'en a plus (vérifié août 2026, répertoire annonceurs —
+  aucun résultat pertinent ; Decathlon est passé chez Rakuten Advertising sous le nom
+  "Decathlon National", un réseau tiers non ouvert pour un seul marchand). Remplacé par
+  Alltricks (ci-dessous) sur la catégorie Vélo. `lienDecathlon()` reste défini dans
+  `lib/affiliation.ts`, prêt à être rebranché si un programme redevient disponible.
+- **Alltricks** (nouveau, septembre 2026) : pertinent pour la catégorie Vélo (26
+  projets, notre plus grosse catégorie après Auto & Moto) — trouvé sur Awin/Effiliation,
+  demande d'affiliation lancée le 03/09/2026. URL de recherche vérifiée manuellement :
+  `/Acheter/<requête, espaces en "+">`. À renseigner dans
+  `NEXT_PUBLIC_ALLTRICKS_AFFILIATE_PREFIX` une fois le compte approuvé. Le lien ne
+  s'affiche que sur les projets de catégorie `"velo"`.
 - **Leroy Merlin** : vérifié (août 2026) — leur programme grand public semble avoir
   été remplacé par un programme d'influence gérée par Affilae (créateurs de contenu
   avec communauté sur Instagram/TikTok/YouTube), pas un programme d'affiliation
@@ -204,10 +208,10 @@ Puis ouvrir http://localhost:3000
   [Effiliation/Effinity](https://www.effiliation.com/) (commissions documentées de
   1,5 % à 4 % selon la famille de produit). Une fois inscrit et approuvé, Effiliation
   fournit une URL de redirection à préfixer — à renseigner dans
-  `NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX` (même mécanique que Decathlon). Le
+  `NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX` (même mécanique que Alltricks). Le
   lien Norauto (`lib/affiliation.ts`, `components/ResultatComparatif.tsx`) ne
   s'affiche que sur les projets de catégorie `"auto"` (qui couvre aussi les projets
-  moto). Contrairement à Decathlon, l'URL de recherche par outil n'a pas pu
+  moto). Contrairement à Alltricks, l'URL de recherche par outil n'a pas pu
   être vérifiée — norauto.fr bloque les navigateurs automatisés même pour une simple
   visite (page "Accès temporairement restreint"), avant toute tentative de
   vérification d'URL. En attendant la configuration du compte, le lien pointe donc
@@ -244,8 +248,8 @@ Puis ouvrir http://localhost:3000
   listés dans `PRODUIT_ALARME_PISCINE_PAR_PROJET` (`lib/affiliation.ts`), même
   mécanique que Imou pour la Domotique — voir `marchandPrioritaire()` ci-dessous.
 
-La répartition catégorie → marchand(s) spécialisé(s) (Norauto/Electrodepot/Cdiscount)
-est centralisée dans
+La répartition catégorie → marchand(s) spécialisé(s) (Norauto/Electrodepot/Alltricks/
+Cdiscount) est centralisée dans
 `marchandsCategoriels()` (`lib/affiliation.ts`), appelée depuis
 `components/ResultatComparatif.tsx` — un seul endroit à modifier si la répartition
 doit changer, plutôt que dupliquée par composant. Chaque catégorie de
@@ -274,10 +278,11 @@ affilié approuvé. Le favicon est demandé à Google en taille 64px (`faviconUr
 affiché ensuite en 14px) plutôt que directement en 14px : à petite taille demandée,
 le service de Google renvoie parfois une icône générique grise (juste une lettre) au
 lieu du vrai logo (observé sur Amazon) ; en 64px il renvoie fiablement la vraie
-icône de marque, vérifié manuellement pour les 7 marchands intégrés. Une fois les
-comptes Amazon Associates, Decathlon/Awin, Norauto/Effiliation, Conforama/Awin,
-Cdiscount/Awin, Electrodepot/Effiliation et Alarme-piscine.com/Effiliation
-approuvés, remplacer les favicons par de vraies photos produit pour
+icône de marque, vérifié manuellement pour les 8 marchands intégrés. Une fois les
+comptes Amazon Associates, Norauto/Effiliation, Conforama/Awin, Cdiscount/Awin,
+Electrodepot/Effiliation, Alltricks/Awin(ou Effiliation) et
+Alarme-piscine.com/Effiliation approuvés, remplacer les favicons par de vraies
+photos produit pour
 les ~280 entrées de `materiel_necessaire` de tous les projets, via l'API/le flux
 produit officiel (pas de scraping manuel).
 
