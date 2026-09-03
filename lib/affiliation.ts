@@ -23,10 +23,8 @@ export function nomPourRecherche(nom: string): string {
 const AMAZON_TAG = process.env.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG;
 const DECATHLON_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_DECATHLON_AFFILIATE_PREFIX;
 const NORAUTO_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX;
-const BOULANGER_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_BOULANGER_AFFILIATE_PREFIX;
 const CONFORAMA_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CONFORAMA_AFFILIATE_PREFIX;
 const CDISCOUNT_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_CDISCOUNT_AFFILIATE_PREFIX;
-const DARTY_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_DARTY_AFFILIATE_PREFIX;
 const PISCINE_CENTER_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_PISCINE_CENTER_AFFILIATE_PREFIX;
 const IMOU_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_IMOU_AFFILIATE_PREFIX;
 
@@ -67,17 +65,6 @@ export function lienNorauto(): string {
   return cible;
 }
 
-// Boulanger est pertinent pour l'Électroménager et la Domotique (leur programme
-// d'affiliation passe par Effiliation). URL de recherche vérifiée manuellement (clic
-// sur la loupe du site) : /resultats?tr=<requête>.
-export function lienBoulanger(recherche: string): string {
-  const cible = `https://www.boulanger.com/resultats?tr=${encodeURIComponent(nomPourRecherche(recherche))}`;
-  if (BOULANGER_AFFILIATE_PREFIX) {
-    return `${BOULANGER_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
-  }
-  return cible;
-}
-
 // Conforama est pertinent uniquement pour l'Ameublement (leur programme d'affiliation
 // passe par Awin). URL de recherche vérifiée manuellement : /recherche-conforama/<requête>.
 export function lienConforama(recherche: string): string {
@@ -89,11 +76,11 @@ export function lienConforama(recherche: string): string {
 }
 
 // Cdiscount est un marchand généraliste (comme Amazon) : on ne l'affiche que sur les
-// catégories qui n'ont pas déjà un marchand spécialisé plus pertinent (Auto/Vélo/
-// Électroménager/Domotique/Ameublement), pour servir de filet sur Maison, Jardin,
-// Piscine, Électricité, Plomberie et Énergie sans surcharger les autres pages de
-// liens redondants. Leur programme d'affiliation passe par Awin. URL de recherche
-// vérifiée manuellement : /search/10/<requête, espaces en "+">.html.
+// catégories qui n'ont pas déjà un marchand spécialisé plus pertinent (Auto, servi par
+// Norauto), pour servir de filet sur toutes les autres (y compris en complément de
+// Piscine Center sur Piscine, voir `marchandsCategoriels` plus bas) sans surcharger les
+// pages avec des liens redondants. Leur programme d'affiliation passe par Awin. URL de
+// recherche vérifiée manuellement : /search/10/<requête, espaces en "+">.html.
 export function lienCdiscount(recherche: string): string {
   const cible = `https://www.cdiscount.com/search/10/${encodeURIComponent(nomPourRecherche(recherche)).replace(/%20/g, "+")}.html`;
   if (CDISCOUNT_AFFILIATE_PREFIX) {
@@ -102,22 +89,9 @@ export function lienCdiscount(recherche: string): string {
   return cible;
 }
 
-// Darty est pertinent pour l'Électroménager et la Domotique, en complément de
-// Boulanger (même positionnement, deux enseignes concurrentes toutes deux avec un
-// vrai programme d'affiliation actif). Leur programme passe par Awin. URL de
-// recherche vérifiée manuellement (bouton "Voir tous les résultats" de leur barre de
-// recherche) : /nav/recherche?text=<requête>.
-export function lienDarty(recherche: string): string {
-  const cible = `https://www.darty.com/nav/recherche?text=${encodeURIComponent(nomPourRecherche(recherche))}`;
-  if (DARTY_AFFILIATE_PREFIX) {
-    return `${DARTY_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
-  }
-  return cible;
-}
-
 // Piscine Center est pertinent pour la catégorie Piscine (leur programme d'affiliation
 // self-service "Piscine Center CPA" est confirmé actif sur le réseau Kwanko, août 2026).
-// Contrairement à Boulanger/Darty/Conforama/Cdiscount, leur moteur de recherche est un
+// Contrairement à Conforama/Cdiscount, leur moteur de recherche est un
 // widget JS tiers (Doofinder) qui n'expose aucune URL de résultats avec paramètre de
 // requête simple (testé : ni le formulaire natif PrestaShop `/recherche?...s=`, ni une
 // navigation classique au clic/Entrée ne changent l'URL — tout se joue en overlay AJAX).
@@ -188,10 +162,8 @@ export type Marchand =
   | "amazon"
   | "decathlon"
   | "norauto"
-  | "boulanger"
   | "conforama"
   | "cdiscount"
-  | "darty"
   | "piscine-center"
   | "imou";
 
@@ -203,10 +175,8 @@ export const MARCHANDS: Record<Marchand, { nom: string; domaine: string }> = {
   amazon: { nom: "Amazon", domaine: "amazon.fr" },
   decathlon: { nom: "Decathlon", domaine: "decathlon.fr" },
   norauto: { nom: "Norauto", domaine: "norauto.fr" },
-  boulanger: { nom: "Boulanger", domaine: "boulanger.com" },
   conforama: { nom: "Conforama", domaine: "conforama.fr" },
   cdiscount: { nom: "Cdiscount", domaine: "cdiscount.com" },
-  darty: { nom: "Darty", domaine: "darty.com" },
   "piscine-center": { nom: "Piscine Center", domaine: "piscine-center.net" },
   imou: { nom: "Imou", domaine: "store.imou.com" },
 };
@@ -225,31 +195,26 @@ export function faviconUrl(domaine: string, taille = 64): string {
 // projet — centralisé ici pour que la répartition catégorie → marchand reste à un seul
 // endroit plutôt que dupliquée dans chaque composant qui affiche des liens marchands.
 // Cdiscount sert de filet généraliste pour les catégories sans spécialiste identifié à
-// ce jour. Électroménager et Domotique ont deux enseignes concurrentes pertinentes
-// (Boulanger et Darty), affichées toutes les deux plutôt que de trancher arbitrairement.
+// ce jour.
 // Imou n'a pas sa place ici (pas un marchand de toute la catégorie Domotique, seulement de
 // quelques projets précis) : voir `marchandPrioritaire` ci-dessus, appelé séparément avec
 // l'id du projet plutôt que sa catégorie.
 // Piscine garde aussi Cdiscount en complément de Piscine Center : le lien de ce dernier
 // pointe vers la page d'accueil (pas de recherche produit ciblée, voir lienPiscineCenter),
 // donc Cdiscount reste utile pour une recherche vraiment ciblée en attendant.
-// Ameublement et Vélo n'ont plus de cas dédié : Conforama et Decathlon n'ont aucun
-// programme d'affiliation actif sur Awin (vérifié août 2026, répertoire annonceurs —
-// aucun résultat pertinent ; Decathlon est passé chez Rakuten Advertising sous le nom
-// "Decathlon National", un réseau tiers non ouvert pour un seul marchand), donc ces deux
-// catégories retombent sur le filet généraliste Cdiscount comme les autres catégories
-// sans spécialiste. `lienConforama`/`lienDecathlon` restent définis plus haut, prêts à
-// être rebranchés si un programme redevient disponible sur un réseau déjà en place.
+// Ameublement, Vélo, Électroménager et Domotique n'ont plus de cas dédié : Conforama et
+// Decathlon n'ont aucun programme d'affiliation actif sur Awin (vérifié août 2026,
+// répertoire annonceurs — aucun résultat pertinent ; Decathlon est passé chez Rakuten
+// Advertising sous le nom "Decathlon National", un réseau tiers non ouvert pour un seul
+// marchand), Boulanger est introuvable sur Awin/Effiliation, et Darty a refusé notre
+// demande d'affiliation (31/08/2026) — ces catégories retombent donc sur le filet
+// généraliste Cdiscount comme les autres catégories sans spécialiste. `lienConforama`/
+// `lienDecathlon` restent définis plus haut, prêts à être rebranchés si un programme
+// redevient disponible sur un réseau déjà en place.
 export function marchandsCategoriels(categorie: Categorie, recherche: string): { marchand: Marchand; href: string }[] {
   switch (categorie) {
     case "auto":
       return [{ marchand: "norauto", href: lienNorauto() }];
-    case "electromenager":
-    case "domotique":
-      return [
-        { marchand: "boulanger", href: lienBoulanger(recherche) },
-        { marchand: "darty", href: lienDarty(recherche) },
-      ];
     case "piscine":
       return [
         { marchand: "piscine-center", href: lienPiscineCenter() },

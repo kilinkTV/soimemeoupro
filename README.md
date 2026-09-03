@@ -44,10 +44,10 @@ Puis ouvrir http://localhost:3000
 - `lib/projets.ts` — accès aux données de projets (dont `getProjetsParCategorie`)
 - `lib/articles.ts` — lecture des articles MDX (frontmatter + contenu)
 - `lib/affiliation.ts` — génération des liens Amazon + marchand(s)
-  spécialisé(s) par catégorie (`marchandsCategoriels()`) : Decathlon (Vélo), Norauto
-  (Auto & Moto), Boulanger + Darty (Électroménager/Domotique), Conforama
-  (Ameublement), Cdiscount (Maison, Jardin, Piscine, Électricité, Plomberie, Énergie
-  — filet généraliste). `nomPourRecherche()` nettoie le nom avant de l'envoyer en
+  spécialisé(s) par catégorie (`marchandsCategoriels()`) : Norauto (Auto & Moto),
+  Piscine Center + Cdiscount (Piscine), Cdiscount (filet généraliste pour toutes les
+  autres catégories, dont Électroménager/Domotique/Ameublement/Vélo, en attendant un
+  spécialiste). `nomPourRecherche()` nettoie le nom avant de l'envoyer en
   recherche à ces marchands (retire les parenthèses et les qualificatifs "adapté(e)
   (s)", "si nécessaire", "selon ..." qui n'ont de sens que dans la liste "Matériel
   nécessaire" affichée à l'utilisateur, pas dans une recherche produit) — le libellé
@@ -214,13 +214,6 @@ Puis ouvrir http://localhost:3000
   vers la page d'accueil plutôt que de deviner une URL de recherche qui casserait
   silencieusement. Une fois le compte Effiliation approuvé, leur outil de génération
   de liens donnera l'URL de recherche exacte à utiliser à la place.
-- **Boulanger** (nouveau, août 2026) : pertinent pour Électroménager et Domotique —
-  programme d'affiliation actif et gratuit via
-  [Effiliation](https://www.effiliation.com/) (jusqu'à 4 % de commission selon
-  catégorie). URL de recherche vérifiée manuellement (clic sur la loupe du site) :
-  `/resultats?tr=<requête>`. À renseigner dans
-  `NEXT_PUBLIC_BOULANGER_AFFILIATE_PREFIX` une fois le compte approuvé. Le lien ne
-  s'affiche que sur les catégories `"electromenager"` et `"domotique"`.
 - **Conforama** (nouveau, août 2026) : pertinent pour Ameublement (catégorie qui
   n'avait jusque-là aucun marchand spécialisé, seulement Amazon) —
   programme d'affiliation actif via [Awin](https://www.awin.com). URL de recherche
@@ -234,14 +227,6 @@ Puis ouvrir http://localhost:3000
   selon catégorie). URL de recherche vérifiée manuellement :
   `/search/10/<requête, espaces en "+">.html`. À renseigner dans
   `NEXT_PUBLIC_CDISCOUNT_AFFILIATE_PREFIX`.
-- **Darty** (nouveau, août 2026) : pertinent pour Électroménager et Domotique, en
-  complément de Boulanger (deux enseignes concurrentes, toutes deux avec un vrai
-  programme actif — pas de raison de trancher arbitrairement). Programme via
-  [Awin](https://www.awin.com) (3 %+ de commission, cookie 15 jours). URL de
-  recherche vérifiée manuellement (bouton "Voir tous les résultats" de leur barre de
-  recherche) : `/nav/recherche?text=<requête>`. À renseigner dans
-  `NEXT_PUBLIC_DARTY_AFFILIATE_PREFIX`.
-
 - **Piscine Center** (nouveau, août 2026) : pertinent pour la catégorie Piscine —
   programme d'affiliation self-service confirmé ("Piscine Center CPA" sur le réseau
   [Kwanko](https://www.kwanko.com/), rémunération à partir de 4,5 % par vente selon
@@ -254,8 +239,8 @@ Puis ouvrir http://localhost:3000
   `NEXT_PUBLIC_PISCINE_CENTER_AFFILIATE_PREFIX`. Une fois le compte Kwanko approuvé,
   leur générateur de liens donnera probablement une URL de recherche exploitable.
 
-La répartition catégorie → marchand(s) spécialisé(s) (Decathlon/Norauto/Boulanger+
-Darty/Conforama/Piscine Center/Cdiscount) est centralisée dans
+La répartition catégorie → marchand(s) spécialisé(s) (Norauto/Piscine
+Center/Cdiscount) est centralisée dans
 `marchandsCategoriels()` (`lib/affiliation.ts`), appelée depuis
 `components/ResultatComparatif.tsx` — un seul endroit à modifier si la répartition
 doit changer, plutôt que dupliquée par composant. Chaque catégorie de
@@ -284,10 +269,10 @@ affilié approuvé. Le favicon est demandé à Google en taille 64px (`faviconUr
 affiché ensuite en 14px) plutôt que directement en 14px : à petite taille demandée,
 le service de Google renvoie parfois une icône générique grise (juste une lettre) au
 lieu du vrai logo (observé sur Amazon) ; en 64px il renvoie fiablement la vraie
-icône de marque, vérifié manuellement pour les 8 marchands intégrés. Une fois les
-comptes Amazon Associates, Decathlon/Awin, Norauto/Effiliation,
-Boulanger/Effiliation, Conforama/Awin, Cdiscount/Awin, Darty/Awin et Piscine
-Center/Kwanko approuvés, remplacer les favicons par de vraies photos produit pour
+icône de marque, vérifié manuellement pour les 6 marchands intégrés. Une fois les
+comptes Amazon Associates, Decathlon/Awin, Norauto/Effiliation, Conforama/Awin,
+Cdiscount/Awin et Piscine Center/Kwanko approuvés, remplacer les favicons par de
+vraies photos produit pour
 les ~280 entrées de `materiel_necessaire` de tous les projets, via l'API/le flux
 produit officiel (pas de scraping manuel).
 
