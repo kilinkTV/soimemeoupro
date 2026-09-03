@@ -47,23 +47,26 @@ export default function TrouverArtisan({
 
   function ouvrirRecherche() {
     setRecherche(true);
-    // Ouvre l'onglet tout de suite (dans le geste utilisateur) pour éviter les
-    // bloqueurs de popup, puis on le redirige une fois la position connue.
-    const onglet = window.open("", "_blank", "noopener,noreferrer");
+    // Ouvre l'onglet tout de suite sur la recherche générique (dans le geste
+    // utilisateur, pour éviter les bloqueurs de popup) plutôt que sur une page vierge :
+    // si la géolocalisation traîne (attente du choix de l'utilisateur sur la demande
+    // d'autorisation, GPS lent...) certains navigateurs refusent de rediriger un onglet
+    // ouvert trop longtemps après le clic, ce qui laissait l'onglet bloqué sur about:blank
+    // et donnait l'impression que le bouton ne faisait plus rien. On affine ensuite avec
+    // la position une fois connue, si l'onglet est toujours ouvert.
+    const onglet = window.open(urlRecherche(metier), "_blank", "noopener,noreferrer");
 
-    if (!("geolocation" in navigator)) {
-      if (onglet) onglet.location.href = urlRecherche(metier);
+    if (!onglet || !("geolocation" in navigator)) {
       setRecherche(false);
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        if (onglet) onglet.location.href = urlRecherche(metier, position);
+        if (!onglet.closed) onglet.location.href = urlRecherche(metier, position);
         setRecherche(false);
       },
       () => {
-        // Position refusée ou indisponible : recherche générique sans coordonnées.
-        if (onglet) onglet.location.href = urlRecherche(metier);
+        // Position refusée ou indisponible : l'onglet reste sur la recherche générique.
         setRecherche(false);
       },
       { timeout: 8000 }
