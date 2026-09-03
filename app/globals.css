@@ -11,34 +11,6 @@ html {
   color: #7c2d12;
 }
 
-/* Fondu + léger glissement quand une section entre à l'écran au scroll (accueil).
-   Animation pilotée nativement par le scroll (animation-timeline: view()), sans JS ni
-   coût de performance. Volontairement imbriquée dans @supports : les navigateurs qui ne
-   connaissent pas encore cette propriété (2025-2026) n'appliquent jamais l'état de
-   départ (opacity: 0) et affichent le contenu normalement, plutôt que de risquer un
-   contenu resté invisible faute de support — dégradation silencieuse et sûre. Respecte
-   aussi prefers-reduced-motion : pas d'animation pour qui la désactive. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal-on-scroll {
-      animation: reveal-on-scroll linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 30%;
-    }
-  }
-}
-
-@keyframes reveal-on-scroll {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* Vue "à imprimer" d'une fiche projet : n'importe quel élément marqué .no-print
    (nav, pubs, boutons d'action, contenu éditorial) disparaît, pour ne garder sur le
    papier que le comparatif chiffré et la liste de matériel. */

@@ -121,7 +121,7 @@ export default function HomePage() {
           visiteur qui ne sait pas encore quoi chercher, donc ça doit primer sur les
           actualités réglementaires (repoussées plus bas, plus proche du footer — un
           signal de fraîcheur/confiance, pas un repère de navigation). */}
-      <section className="reveal-on-scroll space-y-4">
+      <section className="space-y-4">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Choisissez une catégorie</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -132,7 +132,7 @@ export default function HomePage() {
         <CategoriesGrid />
       </section>
 
-      <section className="reveal-on-scroll space-y-4">
+      <section className="space-y-4">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Projets populaires</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -145,7 +145,7 @@ export default function HomePage() {
       </section>
 
       {questionsFaqAccueil.length > 0 && (
-        <section className="reveal-on-scroll space-y-4">
+        <section className="space-y-4">
           <FaqSchema
             items={questionsFaqAccueil.map((q) => ({ question: q.question, reponse: texteBrutSansLiens(q.reponse) }))}
           />
@@ -178,7 +178,7 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="reveal-on-scroll space-y-4">
+      <section className="space-y-4">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Outils les plus utiles</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -190,7 +190,7 @@ export default function HomePage() {
       </section>
 
       {dernieresActualites.length > 0 && (
-        <section className="reveal-on-scroll space-y-4">
+        <section className="space-y-4">
           <div className="flex items-baseline justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
