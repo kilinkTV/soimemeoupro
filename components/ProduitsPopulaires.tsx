@@ -1,5 +1,5 @@
 import type { OutilPopulaire } from "@/lib/projets";
-import { lienAmazon, lienManoMano } from "@/lib/affiliation";
+import { lienAmazon } from "@/lib/affiliation";
 import { formatEuros } from "@/lib/format";
 import LienMarchand from "@/components/LienMarchand";
 
@@ -22,11 +22,6 @@ export default function ProduitsPopulaires({ outils }: { outils: OutilPopulaire[
             <LienMarchand
               marchand="amazon"
               href={lienAmazon(outil.nom)}
-              className="text-xs underline text-brand-700 hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
-            />
-            <LienMarchand
-              marchand="manomano"
-              href={lienManoMano(outil.nom)}
               className="text-xs underline text-brand-700 hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
             />
           </div>

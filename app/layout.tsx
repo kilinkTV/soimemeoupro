@@ -199,8 +199,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               En tant que Partenaire Amazon, nous réalisons un bénéfice sur les achats
               remplissant les conditions requises. Certains liens vers d&apos;autres
-              enseignes (ManoMano notamment) peuvent également nous rémunérer, sans coût
-              supplémentaire pour vous.
+              enseignes peuvent également nous rémunérer, sans coût supplémentaire pour
+              vous.
             </p>
             <Link
               href="/"

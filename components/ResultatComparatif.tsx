@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { CalculResultat, Fourchette, Projet } from "@/lib/types";
-import { lienAmazon, lienManoMano, marchandPrioritaire, marchandsCategoriels } from "@/lib/affiliation";
+import { lienAmazon, marchandPrioritaire, marchandsCategoriels } from "@/lib/affiliation";
 import { cleGroupementOutil, type UsageOutil } from "@/lib/outils";
 import { formatEuros } from "@/lib/format";
 import LienMarchand from "@/components/LienMarchand";
@@ -211,11 +211,6 @@ export default function ResultatComparatif({
                     <LienMarchand
                       marchand="amazon"
                       href={lienAmazon(item.nom)}
-                      className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400"
-                    />
-                    <LienMarchand
-                      marchand="manomano"
-                      href={lienManoMano(item.nom)}
                       className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400"
                     />
                     {specialises.map((specialise) => (

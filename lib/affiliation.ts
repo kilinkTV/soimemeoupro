@@ -21,7 +21,6 @@ export function nomPourRecherche(nom: string): string {
 }
 
 const AMAZON_TAG = process.env.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG;
-const MANOMANO_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_MANOMANO_AFFILIATE_PREFIX;
 const DECATHLON_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_DECATHLON_AFFILIATE_PREFIX;
 const NORAUTO_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX;
 const BOULANGER_AFFILIATE_PREFIX = process.env.NEXT_PUBLIC_BOULANGER_AFFILIATE_PREFIX;
@@ -39,17 +38,9 @@ export function lienAmazon(recherche: string): string {
   return `https://www.amazon.fr/s?${params.toString()}`;
 }
 
-export function lienManoMano(recherche: string): string {
-  const cible = `https://www.manomano.fr/recherche/${encodeURIComponent(nomPourRecherche(recherche))}`;
-  if (MANOMANO_AFFILIATE_PREFIX) {
-    return `${MANOMANO_AFFILIATE_PREFIX}${encodeURIComponent(cible)}`;
-  }
-  return cible;
-}
-
 // Decathlon est pertinent uniquement pour l'outillage vélo (leur programme d'affiliation
-// passe par Awin, même mécanique de préfixe de redirection que ManoMano) : à n'appeler
-// que pour les projets de catégorie "velo", pas pour l'outillage générique.
+// passe par Awin) : à n'appeler que pour les projets de catégorie "velo", pas pour
+// l'outillage générique.
 export function lienDecathlon(recherche: string): string {
   const cible = `https://www.decathlon.fr/search?Ntt=${encodeURIComponent(nomPourRecherche(recherche))}`;
   if (DECATHLON_AFFILIATE_PREFIX) {
@@ -60,8 +51,8 @@ export function lienDecathlon(recherche: string): string {
 
 // Norauto est pertinent uniquement pour la catégorie Auto & Moto (leur programme
 // d'affiliation passe par le réseau Effiliation, même mécanique de préfixe que
-// ManoMano/Decathlon) : à n'appeler que pour les projets de catégorie "auto".
-// Contrairement à ManoMano/Decathlon, l'URL de recherche exacte de norauto.fr n'a pas pu
+// Decathlon) : à n'appeler que pour les projets de catégorie "auto".
+// Contrairement à Decathlon, l'URL de recherche exacte de norauto.fr n'a pas pu
 // être vérifiée (le site bloque les navigateurs automatisés y compris pour une simple
 // visite, avant même toute tentative de scraping) : en attendant la configuration du
 // préfixe d'affiliation, on retombe donc sur la page d'accueil plutôt que de deviner une
@@ -182,7 +173,7 @@ const PRODUIT_IMOU_PAR_PROJET: Record<string, string> = {
   "installation-prises-interrupteurs-connectes": "prise ou interrupteur connecté",
 };
 
-// Marchand à afficher avant tous les autres (y compris Amazon/ManoMano) pour un article
+// Marchand à afficher avant tous les autres (y compris Amazon) pour un article
 // donné d'un projet — pour l'instant uniquement Imou, meilleure commission que les autres
 // marchands Awin, sur les seuls articles listés dans PRODUIT_IMOU_PAR_PROJET ci-dessus.
 // `null` si aucun marchand prioritaire ne s'applique à cet article.
@@ -195,7 +186,6 @@ export function marchandPrioritaire(projetId: string, recherche: string): { marc
 
 export type Marchand =
   | "amazon"
-  | "manomano"
   | "decathlon"
   | "norauto"
   | "boulanger"
@@ -211,7 +201,6 @@ export type Marchand =
 // leurs assets.
 export const MARCHANDS: Record<Marchand, { nom: string; domaine: string }> = {
   amazon: { nom: "Amazon", domaine: "amazon.fr" },
-  manomano: { nom: "ManoMano", domaine: "manomano.fr" },
   decathlon: { nom: "Decathlon", domaine: "decathlon.fr" },
   norauto: { nom: "Norauto", domaine: "norauto.fr" },
   boulanger: { nom: "Boulanger", domaine: "boulanger.com" },
@@ -232,7 +221,7 @@ export function faviconUrl(domaine: string, taille = 64): string {
   return `https://www.google.com/s2/favicons?domain=${domaine}&sz=${taille}`;
 }
 
-// Marchand(s) spécialisé(s) complémentaire(s) à Amazon/ManoMano selon la catégorie du
+// Marchand(s) spécialisé(s) complémentaire(s) à Amazon selon la catégorie du
 // projet — centralisé ici pour que la répartition catégorie → marchand reste à un seul
 // endroit plutôt que dupliquée dans chaque composant qui affiche des liens marchands.
 // Cdiscount sert de filet généraliste pour les catégories sans spécialiste identifié à

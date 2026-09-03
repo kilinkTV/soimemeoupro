@@ -43,7 +43,7 @@ Puis ouvrir http://localhost:3000
   caler (voir `app/methodologie/page.tsx` pour l'explication utilisateur).
 - `lib/projets.ts` — accès aux données de projets (dont `getProjetsParCategorie`)
 - `lib/articles.ts` — lecture des articles MDX (frontmatter + contenu)
-- `lib/affiliation.ts` — génération des liens Amazon/ManoMano + marchand(s)
+- `lib/affiliation.ts` — génération des liens Amazon + marchand(s)
   spécialisé(s) par catégorie (`marchandsCategoriels()`) : Decathlon (Vélo), Norauto
   (Auto & Moto), Boulanger + Darty (Électroménager/Domotique), Conforama
   (Ameublement), Cdiscount (Maison, Jardin, Piscine, Électricité, Plomberie, Énergie
@@ -184,15 +184,12 @@ Puis ouvrir http://localhost:3000
   obtenir votre tag d'affiliation, le renseigner dans `.env.local` sous
   `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG`. Sans ce tag, les liens Amazon fonctionnent déjà
   (recherche produit) mais ne génèrent aucune commission.
-- **ManoMano** : le programme d'affiliation passe par un réseau tiers (Awin,
-  Effiliation...). Après inscription et validation, ce réseau fournit une URL de
-  redirection à préfixer — à renseigner dans `NEXT_PUBLIC_MANOMANO_AFFILIATE_PREFIX`.
 - **Decathlon** (nouveau, août 2026) : pertinent pour la catégorie Vélo (19 projets,
   notre plus grosse catégorie) — Decathlon a un programme d'affiliation actif et en
   self-service via [Awin](https://www.awin.com), avec des commissions documentées
   (1 % publishers incentive, 3 % non-incentive). Une fois inscrit et approuvé, Awin
   fournit une URL de redirection à préfixer — à renseigner dans
-  `NEXT_PUBLIC_DECATHLON_AFFILIATE_PREFIX` (même mécanique que ManoMano). Le lien
+  `NEXT_PUBLIC_DECATHLON_AFFILIATE_PREFIX`. Le lien
   Decathlon (`lib/affiliation.ts`, `components/ResultatComparatif.tsx`) ne s'affiche
   que sur les projets de catégorie `"velo"`, jamais sur les autres catégories où
   Decathlon n'est pas un marchand pertinent.
@@ -207,10 +204,10 @@ Puis ouvrir http://localhost:3000
   [Effiliation/Effinity](https://www.effiliation.com/) (commissions documentées de
   1,5 % à 4 % selon la famille de produit). Une fois inscrit et approuvé, Effiliation
   fournit une URL de redirection à préfixer — à renseigner dans
-  `NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX` (même mécanique que ManoMano/Decathlon). Le
+  `NEXT_PUBLIC_NORAUTO_AFFILIATE_PREFIX` (même mécanique que Decathlon). Le
   lien Norauto (`lib/affiliation.ts`, `components/ResultatComparatif.tsx`) ne
   s'affiche que sur les projets de catégorie `"auto"` (qui couvre aussi les projets
-  moto). Contrairement à ManoMano/Decathlon, l'URL de recherche par outil n'a pas pu
+  moto). Contrairement à Decathlon, l'URL de recherche par outil n'a pas pu
   être vérifiée — norauto.fr bloque les navigateurs automatisés même pour une simple
   visite (page "Accès temporairement restreint"), avant toute tentative de
   vérification d'URL. En attendant la configuration du compte, le lien pointe donc
@@ -225,7 +222,7 @@ Puis ouvrir http://localhost:3000
   `NEXT_PUBLIC_BOULANGER_AFFILIATE_PREFIX` une fois le compte approuvé. Le lien ne
   s'affiche que sur les catégories `"electromenager"` et `"domotique"`.
 - **Conforama** (nouveau, août 2026) : pertinent pour Ameublement (catégorie qui
-  n'avait jusque-là aucun marchand spécialisé, seulement Amazon/ManoMano) —
+  n'avait jusque-là aucun marchand spécialisé, seulement Amazon) —
   programme d'affiliation actif via [Awin](https://www.awin.com). URL de recherche
   vérifiée manuellement : `/recherche-conforama/<requête>`. À renseigner dans
   `NEXT_PUBLIC_CONFORAMA_AFFILIATE_PREFIX`. Le lien ne s'affiche que sur la
@@ -287,8 +284,8 @@ affilié approuvé. Le favicon est demandé à Google en taille 64px (`faviconUr
 affiché ensuite en 14px) plutôt que directement en 14px : à petite taille demandée,
 le service de Google renvoie parfois une icône générique grise (juste une lettre) au
 lieu du vrai logo (observé sur Amazon) ; en 64px il renvoie fiablement la vraie
-icône de marque, vérifié manuellement pour les 9 marchands intégrés. Une fois les
-comptes Amazon Associates, ManoMano/Awin, Decathlon/Awin, Norauto/Effiliation,
+icône de marque, vérifié manuellement pour les 8 marchands intégrés. Une fois les
+comptes Amazon Associates, Decathlon/Awin, Norauto/Effiliation,
 Boulanger/Effiliation, Conforama/Awin, Cdiscount/Awin, Darty/Awin et Piscine
 Center/Kwanko approuvés, remplacer les favicons par de vraies photos produit pour
 les ~280 entrées de `materiel_necessaire` de tous les projets, via l'API/le flux
@@ -409,6 +406,6 @@ produit officiel (pas de scraping manuel).
 - Renseigner `NEXT_PUBLIC_SITE_URL=https://soimemeoupro.fr` dans `.env.local` une fois
   le domaine acheté et le site déployé, pour que `sitemap.xml` et `robots.txt` pointent
   vers la bonne URL (la valeur de secours dans le code pointe déjà vers ce domaine).
-- Créer les comptes AdSense / Amazon Associates / ManoMano listés ci-dessus (implique
-  des informations personnelles/bancaires — à faire par vous-même, pas par un agent).
+- Créer les comptes AdSense / Amazon Associates listés ci-dessus (implique des
+  informations personnelles/bancaires — à faire par vous-même, pas par un agent).
 - Déployer sur Vercel une fois prêt à publier.

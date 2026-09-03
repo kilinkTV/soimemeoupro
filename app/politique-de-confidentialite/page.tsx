@@ -80,8 +80,9 @@ export default function PolitiqueConfidentialitePage() {
           </table>
         </div>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Les liens vers Amazon et ManoMano sont des liens affiliés classiques (identifiant dans l&apos;URL) : ils ne
-          déposent pas de cookie de suivi sur ce site avant que vous ne cliquiez dessus et ne quittiez le site.
+          Les liens vers Amazon et nos autres partenaires marchands sont des liens affiliés classiques (identifiant
+          dans l&apos;URL) : ils ne déposent pas de cookie de suivi sur ce site avant que vous ne cliquiez dessus et
+          ne quittiez le site.
         </p>
         <p className="text-sm text-slate-600 dark:text-slate-400">
           Vous pouvez modifier votre choix à tout moment via le lien &laquo; Paramètres de confidentialité &raquo;

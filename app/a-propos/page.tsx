@@ -79,7 +79,7 @@ export default function AProposPage() {
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Comment le site se finance</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">
           L&apos;accès au comparateur est gratuit et sans compte à créer. Le site se finance par des
-          liens d&apos;affiliation (Amazon Partenaires, ManoMano notamment) vers le matériel
+          liens d&apos;affiliation (Amazon Partenaires notamment) vers le matériel
           mentionné dans les fiches, et par de la publicité une fois activée : voir le détail sur
           la page{" "}
           <Link href="/mentions-legales" className="text-brand-700 underline hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300">
