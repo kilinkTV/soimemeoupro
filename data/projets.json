@@ -10851,7 +10851,7 @@
     "id": "installation-eclairage-led-piscine",
     "categorie": "piscine",
     "nom": "Installation d'un éclairage LED de piscine",
-    "description": "Pose d'un ou plusieurs projecteurs LED immergés dans une niche existante du bassin.",
+    "description": "Pose d'un ou plusieurs projecteurs LED immergés, raccordés sur une buse existante ou une niche du bassin.",
     "unite": "point",
     "nom_unite": "projecteur LED",
     "niveau_risque": "moyen",
@@ -11181,8 +11181,8 @@
       {
         "nom": "kit bypass (vannes)",
         "type": "materiau",
-        "prix_min": 400,
-        "prix_max": 1250,
+        "prix_min": 70,
+        "prix_max": 150,
         "par_unite": true
       },
       {
