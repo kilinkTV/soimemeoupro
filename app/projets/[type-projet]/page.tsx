@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ "type-pro
   const projet = getProjetParId(typeProjet);
   if (!projet) return {};
   const article = getArticleParSlug(typeProjet);
-  const title = article?.frontmatter.title ?? `${projet.nom} — Soi-même ou Pro`;
-  const description = article?.frontmatter.description ?? projet.description;
+  const title = article?.frontmatter.seoTitle ?? article?.frontmatter.title ?? `${projet.nom} — Soi-même ou Pro`;
+  const description = article?.frontmatter.seoDescription ?? article?.frontmatter.description ?? projet.description;
   return {
     title,
     description,

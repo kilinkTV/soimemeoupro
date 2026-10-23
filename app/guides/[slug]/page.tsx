@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const guide = getGuideParSlug(slug);
   if (!guide) return {};
-  const title = `${guide.frontmatter.title} — Soi-même ou Pro`;
-  const description = guide.frontmatter.description;
+  const title = guide.frontmatter.seoTitle ?? `${guide.frontmatter.title} — Soi-même ou Pro`;
+  const description = guide.frontmatter.seoDescription ?? guide.frontmatter.description;
   return {
     title,
     description,
