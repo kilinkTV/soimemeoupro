@@ -3,6 +3,7 @@ import { getTousLesProjets } from "@/lib/projets";
 import { getTousLesSlugsGuides } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
 import { dateMajISO } from "@/lib/dateMaj";
+import { dateModifContenu } from "@/lib/dateModifContenu";
 
 // Date de dernier build/déploiement (même source que "Prix vérifiés en ..." affiché
 // sur les fiches projet, voir lib/dateMaj.ts) : à défaut de date de modification réelle
@@ -52,13 +53,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pagesProjets: MetadataRoute.Sitemap = getTousLesProjets().map((projet) => ({
     url: `${SITE_URL}/projets/${projet.id}`,
     priority: 0.8,
-    lastModified: DERNIERE_MAJ,
+    lastModified: dateModifContenu(`content/articles/${projet.id}.mdx`),
   }));
 
   const pagesGuides: MetadataRoute.Sitemap = getTousLesSlugsGuides().map((slug) => ({
     url: `${SITE_URL}/guides/${slug}`,
     priority: 0.6,
-    lastModified: DERNIERE_MAJ,
+    lastModified: dateModifContenu(`content/guides/${slug}.mdx`),
   }));
 
   return [...pagesStatiques, ...pagesProjets, ...pagesGuides];

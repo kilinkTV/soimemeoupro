@@ -184,11 +184,11 @@ export const GROUPES_GLOSSAIRE: GroupeGlossaire[] = [
         id: "deee",
         terme: "DEEE (déchets d'équipements électriques et électroniques)",
         definition:
-          "Tout appareil fonctionnant à l'électricité ou par champ électromagnétique devenu un déchet (lave-linge, four, vélo électrique, ampoule...). Leur collecte est réglementée depuis 2006 pour éviter qu'ils ne finissent avec les ordures ménagères classiques : la reprise par le distributeur est gratuite et obligatoire, à l'achat d'un équivalent neuf ou, pour les petits appareils, même sans achat dans les grandes surfaces spécialisées.",
+          "Tout appareil fonctionnant à l'électricité ou par champ électromagnétique devenu un déchet (lave-linge, four, vélo électrique, ampoule...). Leur collecte est réglementée depuis 2006 pour éviter qu'ils ne finissent avec les ordures ménagères classiques : la reprise par le distributeur est gratuite et obligatoire, à l'achat d'un équivalent neuf ou même sans achat, pour un appareil comparable à ceux vendus, dans les grandes surfaces spécialisées.",
         sources: [
           { nom: "ADEME — Que faire de mes équipements électriques et électroniques", href: "https://quefairedemesdechets.ademe.fr/categories/equipements-electriques-electroniques-deee/" },
         ],
-        guide: { label: "Vieil électroménager : la reprise gratuite obligatoire", href: "/guides/deee-recyclage-electromenager" },
+        guide: { label: "Reprise de l'ancien électroménager : vos droits", href: "/guides/deee-recyclage-electromenager" },
       },
       {
         id: "eco-organisme",

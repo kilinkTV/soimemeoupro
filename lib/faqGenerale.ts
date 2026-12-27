@@ -95,7 +95,7 @@ export const GROUPES_FAQ: GroupeFaqGenerale[] = [
         id: "vieux-electromenager",
         question: "Que faire d'un vieil appareil électroménager remplacé ?",
         reponse:
-          "Sa reprise par le magasin est gratuite et obligatoire à l'achat d'un appareil équivalent neuf, et même sans achat pour les petits appareils dans les magasins d'au moins 400 m². Voir notre [guide sur la reprise des DEEE](/guides/deee-recyclage-electromenager).",
+          "Sa reprise par le magasin est gratuite et obligatoire à l'achat d'un appareil équivalent neuf, et même sans achat, pour un appareil comparable à ceux vendus, dans les magasins qui consacrent au moins 400 m² aux appareils électriques. Voir notre [guide sur la reprise des DEEE](/guides/deee-recyclage-electromenager).",
       },
       {
         id: "vieux-meuble",
