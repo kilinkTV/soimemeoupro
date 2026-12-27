@@ -206,15 +206,17 @@ export default function Comparateur({
   // par l'utilisateur en août 2026).
   const afficherFormulaireParametres = !verrouillerProjet || projet?.quantite_variable === true;
 
+  const guide = projet ? guides[projet.id] : undefined;
+
   return (
     <div className="space-y-6">
       {afficherFormulaireParametres && (
-      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid grid-cols-1 gap-4 rounded-2xl bg-white p-5 sm:grid-cols-2 lg:px-8 dark:bg-slate-900">
         {!verrouillerProjet && (
           <label className="block sm:col-span-2">
             <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Type de projet</span>
             <select
-              className="mt-1 w-full rounded-lg border border-slate-300 p-2 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-lg transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               value={projetId}
               onChange={(e) => {
                 const nouvelId = e.target.value;
@@ -262,15 +264,15 @@ export default function Comparateur({
         )}
 
         {projet?.quantite_variable && (
-          <label className="block">
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-              Quantité ({projet?.nom_unite ?? "unité"})
+          <label className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:col-span-2">
+            <span className="font-semibold text-slate-700 dark:text-slate-300">
+              Quantité ({projet.nom_unite.replace(" (", ", ").replace(")", "")})
             </span>
             <input
               type="number"
               min={0}
               step={1}
-              className="mt-1 w-full rounded-lg border border-slate-300 p-2 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="w-full rounded-lg sm:w-40 border border-slate-300 bg-white p-3 text-lg transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               value={surface}
               onChange={(e) => setSurface(Math.round(Number(e.target.value)))}
             />
@@ -297,7 +299,7 @@ export default function Comparateur({
           <button
             type="button"
             onClick={copierLeLien}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-brand-700 dark:hover:text-brand-400"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-brand-700 dark:hover:text-brand-400"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
               <path d="M9 12h6" />
@@ -333,7 +335,7 @@ export default function Comparateur({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-brand-700 dark:hover:text-brand-400"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-brand-700 dark:hover:text-brand-400"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
               <path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M6 14h12v7H6z" />
@@ -343,32 +345,38 @@ export default function Comparateur({
         </div>
       )}
 
-      {projet?.video_youtube_id && (
-        <div className="no-print">
-          <VideoYoutube youtubeId={projet.video_youtube_id} titre={projet.video_titre ?? projet.nom} />
-        </div>
-      )}
+      {/* Le tutoriel, l'article de fond et les pubs n'ont pas leur place sur la version
+          imprimée : on n'y garde que le comparatif chiffré et la liste de matériel. */}
+      {projet && (guide || projet.video_youtube_id) && (
+        <div className="no-print grid gap-8 pt-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 2xl:grid-cols-[minmax(0,1fr)_minmax(0,42rem)]">
+          <aside className="space-y-6 lg:order-2">
+            {projet.video_youtube_id && (
+              <VideoYoutube youtubeId={projet.video_youtube_id} titre={projet.video_titre ?? projet.nom} />
+            )}
+            {guide && <SommaireArticle sections={guide.sections} />}
+          </aside>
 
-      {projet && guides[projet.id] && (
-        // Le tutoriel, l'article de fond et les pubs n'ont pas leur place sur la version
-        // imprimée : on n'y garde que le comparatif chiffré et la liste de matériel.
-        <div className="no-print space-y-8">
-          <AdSlot slot="1111111111" />
+          {guide && (
+            <div className="min-w-0 space-y-8">
+              <AdSlot slot="1111111111" />
 
-          <div>
-            <h2 className="text-xl font-semibold">{guides[projet.id].titre}</h2>
-            <p className="text-slate-600 mt-1 dark:text-slate-400">{guides[projet.id].description}</p>
-          </div>
+              {/* Sur une fiche projet, le titre et le chapô sont déjà en haut de page. */}
+              {!verrouillerProjet && (
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight lg:text-3xl">{guide.titre}</h2>
+                  <p className="mt-1 text-slate-600 dark:text-slate-400">{guide.description}</p>
+                </div>
+              )}
 
-          <SommaireArticle sections={guides[projet.id].sections} />
+              <article className="prose prose-stone max-w-[75ch] lg:prose-lg dark:prose-invert">{guide.contenuDebut}</article>
 
-          <article className="prose prose-slate max-w-none dark:prose-invert">{guides[projet.id].contenuDebut}</article>
+              <AdSlot slot="3333333333" />
 
-          <AdSlot slot="3333333333" />
+              <article className="prose prose-stone max-w-[75ch] lg:prose-lg dark:prose-invert">{guide.contenuFin}</article>
 
-          <article className="prose prose-slate max-w-none dark:prose-invert">{guides[projet.id].contenuFin}</article>
-
-          <AdSlot slot="2222222222" />
+              <AdSlot slot="2222222222" />
+            </div>
+          )}
         </div>
       )}
     </div>

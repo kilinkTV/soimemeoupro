@@ -8,7 +8,7 @@ import type { Categorie } from "@/lib/types";
 // références de norme NF : trop précis pour la plupart des moteurs de recherche
 // marchands généralistes, aucun résultat). On nettoie donc la requête envoyée aux
 // marchands sans toucher au texte affiché à l'utilisateur (qui reste `item.nom` tel
-// quel dans ResultatComparatif.tsx/ProduitsPopulaires.tsx).
+// quel dans ResultatComparatif.tsx).
 export function nomPourRecherche(nom: string): string {
   // Note : pas de \b en fin de motif ici — après une lettre accentuée comme "é", \b ne
   // détecte pas de frontière de mot en JS (\b se base sur \w, qui ignore les accents),
@@ -163,19 +163,17 @@ const PRODUIT_IMOU_PAR_PROJET: Record<string, string> = {
   "installation-detecteur-ouverture-connecte": "détecteur d'ouverture connecté (aimant + capteur)",
   "installation-tetes-thermostatiques-connectees":
     "tête thermostatique connectée adaptée au raccord (M30x1,5 le plus courant)",
-  "installation-prises-interrupteurs-connectes": "prise ou interrupteur connecté",
 };
 
 // Catalogue sécurité piscine d'alarme-piscine.com vérifié manuellement (recherche sur
-// alarme-piscine.com, septembre 2026) : alarmes homologuées NF P90-307, barrières NF
-// P90-306, volets roulants de piscine. On associe donc chacun de ces 3 articles précis
+// alarme-piscine.com, septembre 2026) : alarmes homologuées NF P90-307 et
+// volets roulants de piscine. On associe donc chacun de ces 2 articles précis
 // (pas toute la catégorie Piscine, qui contient aussi de l'équipement générique —
 // pompe, liner, éclairage... — hors du rayon de ce marchand) via son nom exact tel qu'il
 // apparaît dans `materiel_necessaire` (data/projets.json). Même couplage fragile aux
 // textes de ce fichier que PRODUIT_IMOU_PAR_PROJET ci-dessus.
 const PRODUIT_ALARME_PISCINE_PAR_PROJET: Record<string, string> = {
   "alarme-piscine-enterree": "alarme de piscine homologuée NF P90-307",
-  "barriere-securite-piscine-enterree": "kit barrière de sécurité NF P90-306 (panneaux + portillon)",
   "installation-volet-roulant-piscine": "volet roulant piscine (kit)",
 };
 

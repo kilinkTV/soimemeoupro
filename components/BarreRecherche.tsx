@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ElementRecherche } from "@/lib/projets";
 import { LABEL_PAR_CATEGORIE } from "@/lib/categories";
 import { retirerAccents } from "@/lib/texte";
-
-const ID_LISTE_RESULTATS = "barre-recherche-resultats";
 
 function hrefElement(element: ElementRecherche): string {
   switch (element.type) {
@@ -41,11 +39,16 @@ function groupeElement(element: ElementRecherche): string {
   }
 }
 
-function idOption(index: number): string {
-  return `barre-recherche-option-${index}`;
-}
-
-export default function BarreRecherche({ index }: { index: ElementRecherche[] }) {
+export default function BarreRecherche({
+  index,
+  grande = false,
+}: {
+  index: ElementRecherche[];
+  // Version de l'accueil : champ haut, avec un bouton « Comparer ».
+  grande?: boolean;
+}) {
+  const idListe = useId();
+  const idOption = (i: number) => `${idListe}-${i}`;
   const [requete, setRequete] = useState("");
   const [ouvert, setOuvert] = useState(false);
   // Index du résultat mis en avant au clavier (flèches ↑/↓) — pattern ARIA combobox,
@@ -128,6 +131,8 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
     if (cible) {
       router.push(hrefElement(cible));
       fermerEtReinitialiser();
+    } else if (requete.trim() === "") {
+      router.push("/projets");
     }
   }
 
@@ -143,9 +148,9 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
   }
 
   return (
-    <div ref={conteneurRef} className="relative w-full max-w-md sm:max-w-lg">
-      <form onSubmit={onSubmit} role="search">
-        <div className="relative">
+    <div ref={conteneurRef} className={`relative w-full text-slate-950 dark:text-slate-100 ${grande ? "max-w-3xl" : "max-w-xl"}`}>
+      <form onSubmit={onSubmit} role="search" className={grande ? "flex flex-wrap gap-2.5" : undefined}>
+        <div className={grande ? "relative flex-[5_1_15rem]" : "relative"}>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -153,7 +158,7 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500 dark:text-slate-400"
           >
             <circle cx="11" cy="11" r="7" />
             <path d="m21 21-4.3-4.3" />
@@ -163,7 +168,7 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
             type="search"
             role="combobox"
             aria-expanded={ouvert && resultats.length > 0}
-            aria-controls={ID_LISTE_RESULTATS}
+            aria-controls={idListe}
             aria-autocomplete="list"
             aria-activedescendant={ouvert && resultats.length > 0 ? idOption(surligne) : undefined}
             value={requete}
@@ -173,13 +178,15 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
             }}
             onFocus={() => setOuvert(true)}
             onKeyDown={onKeyDown}
-            placeholder="Rechercher un projet ou un guide (ex. vidange, assurance...)"
+            placeholder="Votre projet : vidange, parquet…"
             aria-label="Rechercher un projet ou un guide"
-            className="w-full rounded-full border border-slate-300 bg-white py-2.5 pl-9 pr-9 text-sm text-slate-900 shadow-sm transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className={`w-full rounded-md border border-slate-300 bg-white pl-11 text-slate-950 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400 ${
+              grande ? "h-14 pr-4 text-lg" : "h-11 pr-9 text-base"
+            }`}
           />
           {/* Indice de raccourci clavier, masqué dès que le champ contient du texte ou
               n'a plus de sens (écran tactile) : purement décoratif, aria-hidden. */}
-          {requete.length === 0 && (
+          {!grande && requete.length === 0 && (
             <kbd
               aria-hidden="true"
               className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-400 sm:block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
@@ -188,11 +195,19 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
             </kbd>
           )}
         </div>
+        {grande && (
+          <button
+            type="submit"
+            className="h-14 flex-[1_0_9rem] rounded-md bg-brand-600 px-6 text-lg font-bold text-slate-950 transition-colors hover:bg-brand-500"
+          >
+            Comparer
+          </button>
+        )}
       </form>
 
       {ouvert && requete.trim().length >= 2 && (
         <div
-          id={ID_LISTE_RESULTATS}
+          id={idListe}
           role="listbox"
           className="absolute left-0 top-full z-50 mt-2 w-full rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900"
         >
@@ -231,7 +246,11 @@ export default function BarreRecherche({ index }: { index: ElementRecherche[] })
               );
             })
           ) : (
-            <p className="px-3 py-2 text-sm text-slate-500 dark:text-slate-400">Aucun résultat trouvé.</p>
+            <p className="px-3 py-2 text-sm text-slate-500 dark:text-slate-400">Aucun résultat trouvé.{" "}
+              <Link href="/projets" onClick={fermerEtReinitialiser} className="underline">
+                Voir tous les projets
+              </Link>
+            </p>
           )}
         </div>
       )}

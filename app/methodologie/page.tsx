@@ -133,8 +133,8 @@ export default function MethodologiePage() {
     <div className="space-y-8">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Méthodologie et sources" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Méthodologie et sources</h1>
-        <p className="text-slate-600 mt-1 dark:text-slate-400">
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">Méthodologie et sources</h1>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
           D&apos;où viennent les chiffres du comparateur, et ce qu&apos;ils ne sont pas.
         </p>
       </div>

@@ -11,3 +11,9 @@ export function nettoyerMarkdown(texte: string): string {
     .replace(/\*([^*]+)\*/g, "$1")
     .trim();
 }
+
+// Espace insécable avant ? ! : ; pour qu'un titre ne laisse jamais ce signe seul en
+// début de ligne.
+export function espacesInsecables(texte: string): string {
+  return texte.replace(/ ([?!:;»])/g, "\u00a0$1");
+}

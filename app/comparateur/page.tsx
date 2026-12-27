@@ -39,8 +39,8 @@ export default function ComparateurPage() {
     <div className="space-y-6">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Comparateur" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Comparateur Soi-même ou Pro</h1>
-        <p className="text-slate-600 mt-1 dark:text-slate-400">
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">Comparateur Soi-même ou Pro</h1>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
           Choisissez votre projet et renseignez vos paramètres pour obtenir une estimation chiffrée.
         </p>
       </div>

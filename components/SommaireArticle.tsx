@@ -5,13 +5,9 @@ import type { SectionMdx } from "@/lib/tableDesMatieres";
 
 const DECALAGE_PAR_DEFAUT = 96;
 
-// Sommaire d'un article/guide long : reste visible au scroll (sticky, juste sous le
-// header dont la hauteur varie selon la largeur d'écran — mesurée via ResizeObserver
-// plutôt que codée en dur) et met en avant la section actuellement lue grâce à un
-// IntersectionObserver sur les titres ## correspondants. Masqué sur mobile (`hidden
-// sm:flex`) : à cette largeur les pastilles passent sur 2-3 lignes et, restant collées
-// sous le header pendant toute la lecture, mangent une bonne partie de l'écran — sur
-// desktop/tablette elles tiennent sur une ou deux lignes et restent utiles.
+// Sommaire d'un article long, dans la colonne de droite : reste visible au défilement,
+// sous l'en-tête (hauteur mesurée, elle varie selon la largeur d'écran), et met en avant
+// la section en cours de lecture. Masqué sous 1024px, où il n'y a qu'une colonne.
 export default function SommaireArticle({ sections }: { sections: SectionMdx[] }) {
   const [actif, setActif] = useState<string | null>(null);
   const [decalageHaut, setDecalageHaut] = useState(DECALAGE_PAR_DEFAUT);
@@ -47,27 +43,28 @@ export default function SommaireArticle({ sections }: { sections: SectionMdx[] }
   if (sections.length < 2) return null;
 
   return (
-    <nav
-      aria-label="Sommaire de l'article"
-      className="sticky z-10 -mx-1 hidden flex-wrap gap-2 bg-slate-50/95 px-1 py-2 backdrop-blur-sm sm:flex dark:bg-slate-950/95"
-      style={{ top: decalageHaut }}
-    >
-      {sections.map((section) => {
-        const estActif = section.slug === actif;
-        return (
-          <a
-            key={section.slug}
-            href={`#${section.slug}`}
-            className={
-              estActif
-                ? "rounded-full border border-brand-300 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 transition-colors dark:border-brand-700 dark:bg-brand-900/20 dark:text-brand-400"
-                : "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-brand-700 dark:hover:text-brand-400"
-            }
-          >
-            {section.titre}
-          </a>
-        );
-      })}
+    <nav aria-label="Sommaire de l'article" className="sticky z-10 hidden lg:block" style={{ top: decalageHaut + 16 }}>
+      <p className="mb-2 font-bold">Dans cette page</p>
+      <ul className="border-l-2 border-slate-300 dark:border-slate-700">
+        {sections.map((section) => {
+          const estActif = section.slug === actif;
+          return (
+            <li key={section.slug}>
+              <a
+                href={`#${section.slug}`}
+                aria-current={estActif ? "location" : undefined}
+                className={`-ml-0.5 block border-l-2 py-1.5 pl-4 text-sm transition-colors hover:text-brand-700 dark:hover:text-brand-400 ${
+                  estActif
+                    ? "border-brand-600 font-semibold text-brand-700 dark:text-brand-400"
+                    : "border-transparent text-slate-600 dark:text-slate-400"
+                }`}
+              >
+                {section.titre}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

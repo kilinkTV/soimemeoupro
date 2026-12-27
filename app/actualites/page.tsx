@@ -18,8 +18,8 @@ export default function ActualitesPage() {
     <div className="space-y-6">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Actualités réglementaires" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Actualités réglementaires</h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-400">
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">Actualités réglementaires</h1>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
           Les changements de loi, de normes ou d&apos;aides qui touchent le bricolage et l&apos;entretien fait
           soi-même. Chaque brève est sourcée et datée ; mise à jour visée chaque semaine.
         </p>
@@ -44,7 +44,7 @@ export default function ActualitesPage() {
                     {actualite.frontmatter.categories.map((categorie) => (
                       <span
                         key={categorie}
-                        className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {LABEL_PAR_CATEGORIE[categorie]}
                       </span>
@@ -55,7 +55,7 @@ export default function ActualitesPage() {
               <h2 className="mt-1.5 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                 {actualite.frontmatter.title}
               </h2>
-              <article className="prose prose-slate prose-sm mt-2 max-w-none dark:prose-invert">
+              <article className="prose prose-stone prose-sm mt-2 max-w-none dark:prose-invert">
                 <MDXRemote source={actualite.content} components={MDX_COMPONENTS} />
               </article>
             </li>

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import AdSlot from "@/components/AdSlot";
 import ArticleSchema from "@/components/ArticleSchema";
+import { espacesInsecables } from "@/lib/texte";
 import FaqSchema from "@/components/FaqSchema";
 import FilAriane, { type CrumbFilAriane } from "@/components/FilAriane";
 import { MDX_COMPONENTS } from "@/components/mdx/mdxComponents";
@@ -55,18 +56,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
   return (
     <div className="space-y-6">
-      <ArticleSchema
-        titre={guide.frontmatter.title}
-        description={guide.frontmatter.description}
-        url={`/guides/${slug}`}
-        dateModifiee={dateMajISO()}
-      />
-      <FaqSchema items={faq} />
       <div className="space-y-3">
         <FilAriane items={filAriane} />
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{guide.frontmatter.title}</h1>
-          <p className="text-slate-600 mt-1 dark:text-slate-400">{guide.frontmatter.description}</p>
+          <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">{espacesInsecables(guide.frontmatter.title)}</h1>
+          <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">{guide.frontmatter.description}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-2.5 text-sm dark:border-brand-900/40 dark:bg-brand-950/30">
           <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
@@ -112,19 +106,32 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </div>
       )}
 
-      <SommaireArticle sections={sections} />
+      <div className="grid gap-8 pt-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+        <aside className="hidden lg:order-2 lg:block">
+          <SommaireArticle sections={sections} />
+        </aside>
+        <div className="min-w-0 space-y-6">
+          <AdSlot slot="4444444444" />
 
-      <AdSlot slot="4444444444" />
+          <article className="prose prose-stone max-w-[75ch] lg:prose-lg dark:prose-invert">
+            <MDXRemote source={debut} components={MDX_COMPONENTS} />
+          </article>
 
-      <article className="prose prose-slate max-w-none dark:prose-invert">
-        <MDXRemote source={debut} components={MDX_COMPONENTS} />
-      </article>
+          <AdSlot slot="5555555555" />
 
-      <AdSlot slot="5555555555" />
+          <article className="prose prose-stone max-w-[75ch] lg:prose-lg dark:prose-invert">
+            <MDXRemote source={fin} components={MDX_COMPONENTS} />
+          </article>
+        </div>
+      </div>
 
-      <article className="prose prose-slate max-w-none dark:prose-invert">
-        <MDXRemote source={fin} components={MDX_COMPONENTS} />
-      </article>
+      <ArticleSchema
+        titre={guide.frontmatter.title}
+        description={guide.frontmatter.description}
+        url={`/guides/${slug}`}
+        dateModifiee={dateMajISO()}
+      />
+      <FaqSchema items={faq} />
     </div>
   );
 }

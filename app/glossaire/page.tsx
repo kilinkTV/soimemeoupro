@@ -14,8 +14,8 @@ export default function GlossairePage() {
     <div className="space-y-8">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Glossaire" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Glossaire</h1>
-        <p className="text-slate-600 mt-1 dark:text-slate-400">
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">Glossaire</h1>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
           Les termes techniques, légaux et administratifs qui reviennent dans nos fiches — expliqués simplement,
           sources officielles ou professionnelles à l&apos;appui.
         </p>
@@ -29,7 +29,7 @@ export default function GlossairePage() {
           {/* <dl> (plutôt qu'une suite de <div>) : un glossaire est justement une liste de
               paires terme/définition, la structure sémantique naturelle pour ce contenu
               (et plus facile à extraire pour un lecteur automatisé). */}
-          <dl className="space-y-4">
+          <dl className="grid items-start gap-4 xl:grid-cols-2">
             {groupe.termes.map((t) => (
               <div
                 key={t.id}

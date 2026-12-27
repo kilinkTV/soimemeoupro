@@ -54,10 +54,6 @@ export function getToutesLesActualites(): Actualite[] {
     .sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
 }
 
-export function getDernieresActualites(limite: number): Actualite[] {
-  return getToutesLesActualites().slice(0, limite);
-}
-
 const MOIS = [
   "janvier", "février", "mars", "avril", "mai", "juin",
   "juillet", "août", "septembre", "octobre", "novembre", "décembre",

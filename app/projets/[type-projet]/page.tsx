@@ -3,6 +3,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import Comparateur from "@/components/Comparateur";
 import type { Guide } from "@/components/Comparateur";
 import EnregistrerVisite from "@/components/EnregistrerVisite";
+import EnTeteProjet from "@/components/EnTeteProjet";
 import FaqSchema from "@/components/FaqSchema";
 import FilAriane, { type CrumbFilAriane } from "@/components/FilAriane";
 import GuideLie from "@/components/GuideLie";
@@ -18,6 +19,7 @@ import { extraireSectionsMdx } from "@/lib/tableDesMatieres";
 import { CATEGORIES } from "@/lib/categories";
 import { dateMajAffichee } from "@/lib/dateMaj";
 import { tempsLectureMinutes } from "@/lib/tempsLecture";
+import { espacesInsecables } from "@/lib/texte";
 
 export function generateStaticParams() {
   return getTousLesProjets().map((projet) => ({ "type-projet": projet.id }));
@@ -75,23 +77,20 @@ export default async function ProjetPage({ params }: { params: Promise<{ "type-p
   ];
 
   return (
-    <div className="space-y-8">
-      <HowToSchema nom={article?.frontmatter.title ?? projet.nom} description={article?.frontmatter.description ?? projet.description} etapes={etapes} />
-      <FaqSchema items={faq} />
-      <EnregistrerVisite projetId={projet.id} />
-      <div className="space-y-3">
-        <div className="no-print">
-          <FilAriane items={filAriane} />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{article?.frontmatter.title ?? projet.nom}</h1>
-          <p className="text-slate-600 mt-1 dark:text-slate-400">{article?.frontmatter.description ?? projet.description}</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Prix vérifiés en {dateMajAffichee()}
-            {article && <> · Lecture : {tempsLectureMinutes(article.content)} min</>}
-          </p>
-        </div>
+    <div className="space-y-6">
+      <div className="no-print">
+        <FilAriane items={filAriane} />
       </div>
+      <EnTeteProjet projetId={projet.id}>
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          {espacesInsecables(article?.frontmatter.title ?? projet.nom)}
+        </h1>
+        <p className="text-lg text-slate-200">{article?.frontmatter.description ?? projet.description}</p>
+        <p className="text-sm text-slate-300">
+          Prix vérifiés en {dateMajAffichee()}
+          {article && <> · Lecture : {tempsLectureMinutes(article.content)} min</>}
+        </p>
+      </EnTeteProjet>
 
       <Comparateur projets={projets} projetInitialId={projet.id} verrouillerProjet guides={guides} />
 
@@ -100,6 +99,10 @@ export default async function ProjetPage({ params }: { params: Promise<{ "type-p
 
         <ProjetsSimilaires projet={projet} tousLesProjets={projets} />
       </div>
+
+      <HowToSchema nom={article?.frontmatter.title ?? projet.nom} description={article?.frontmatter.description ?? projet.description} etapes={etapes} />
+      <FaqSchema items={faq} />
+      <EnregistrerVisite projetId={projet.id} />
     </div>
   );
 }

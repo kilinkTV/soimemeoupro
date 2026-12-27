@@ -20,10 +20,10 @@ export default function FaqPage() {
       <FaqSchema items={faqSchemaItems} />
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "FAQ" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">
           Questions fréquentes
         </h1>
-        <p className="text-slate-600 mt-1 dark:text-slate-400">
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
           Les questions qui reviennent le plus souvent, avant même de choisir un projet précis.
         </p>
       </div>
@@ -33,7 +33,7 @@ export default function FaqPage() {
           <h2 className="border-b border-slate-200 pb-2 text-xl font-bold tracking-tight text-slate-900 dark:border-slate-800 dark:text-slate-100">
             {groupe.titre}
           </h2>
-          <div className="space-y-4">
+          <div className="grid items-start gap-4 xl:grid-cols-2">
             {groupe.questions.map((q) => (
               // <details>/<summary> plutôt qu'un <div> toujours ouvert : repliable à la
               // lecture (moins de scroll sur une page qui liste beaucoup de questions),

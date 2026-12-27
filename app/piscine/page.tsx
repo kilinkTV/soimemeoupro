@@ -1,5 +1,5 @@
 import Link from "next/link";
-import BanniereCategorie from "@/components/BanniereCategorie";
+import EnTeteCategorie from "@/components/EnTeteCategorie";
 import FilAriane from "@/components/FilAriane";
 import ProjetsCategorie from "@/components/ProjetsCategorie";
 import TitreCategorie from "@/components/TitreCategorie";
@@ -23,21 +23,20 @@ export default function PiscinePage() {
   return (
     <div className="space-y-10">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Projets piscine" }]} />
-      <BanniereCategorie categorie="piscine" />
-      <div>
+      <EnTeteCategorie categorie="piscine">
         <TitreCategorie
           categorie="piscine"
           texte="Projets piscine"
           niveau="h1"
-          className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+          className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100"
         />
-        <p className="text-slate-600 mt-1 dark:text-slate-400">{DESCRIPTION}</p>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">{DESCRIPTION}</p>
         <p className="text-sm text-slate-500 mt-2 dark:text-slate-400">
           La quasi-totalité des projets piscine sont classés à risque modéré plutôt que faible : la plupart
           combinent chimie de l&apos;eau, électricité (pompe, éclairage) et parfois installation extérieure, ce
           qui laisse peu de place à l&apos;approximation.
         </p>
-      </div>
+      </EnTeteCategorie>
 
       <div className="space-y-4">
         <TitreCategorie

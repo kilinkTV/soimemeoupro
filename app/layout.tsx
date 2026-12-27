@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
 import AdsenseLoader from "@/components/AdsenseLoader";
 import CookieConsent from "@/components/CookieConsent";
 import GererCookiesLink from "@/components/GererCookiesLink";
-import BarreRecherche from "@/components/BarreRecherche";
+import RechercheEntete from "@/components/RechercheEntete";
 import LienMesProjets from "@/components/LienMesProjets";
 import ThemeToggle from "@/components/ThemeToggle";
 import SiteSchema from "@/components/SiteSchema";
@@ -26,7 +26,7 @@ const SCRIPT_THEME = `
 })();
 `;
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 
 const TITRE_SITE = "Soi-même ou Pro : comparez avant de vous lancer";
 const DESCRIPTION_SITE =
@@ -75,8 +75,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#020617" },
+    { media: "(prefers-color-scheme: light)", color: "#efebe6" },
+    { media: "(prefers-color-scheme: dark)", color: "#17120f" },
   ],
 };
 
@@ -86,7 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const indexRecherche = getIndexRecherche();
 
   return (
-    <html lang="fr" className={inter.variable} suppressHydrationWarning>
+    <html lang="fr" className={bricolage.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
         <SiteSchema />
@@ -103,146 +103,87 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {adsenseClientId && <meta name="google-adsense-account" content={adsenseClientId} />}
         {adsenseClientId && <AdsenseLoader clientId={adsenseClientId} />}
       </head>
-      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
-        <header className="no-print sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/80">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 sm:gap-x-4">
-            {/* Sur mobile, logo+nom tiennent sur une seule ligne (pas de tagline, cachée
-                ci-dessous) pour garder ce bloc compact : empilés verticalement avec la
-                tagline sur deux lignes, il occupait à lui seul près d'un écran entier —
-                gênant d'autant plus que le header est sticky (toujours affiché au scroll). */}
-            <Link href="/" className="flex shrink-0 items-center gap-1.5 sm:flex-col sm:gap-2">
-              <Image
-                src="/logo-icon.png"
-                alt=""
-                width={323}
-                height={280}
-                priority
-                className="h-7 w-auto sm:h-10 md:h-12"
-              />
-              <span className="flex flex-col sm:items-center">
-                <span className="text-sm font-extrabold tracking-tight sm:mt-0.5 sm:text-lg md:text-xl">
-                  <span className="text-brand-600">soimemeoupro</span>
-                  <span className="text-slate-900 dark:text-slate-100">.fr</span>
-                </span>
-                <span className="hidden text-center text-[11px] font-bold tracking-wide sm:block">
-                  <span className="text-slate-900 dark:text-slate-100">FAITES-LE </span>
-                  <span className="text-brand-700 dark:text-brand-600">VOUS-MÊME</span>
-                  <span className="text-slate-900 dark:text-slate-100"> OU FAITES APPEL À UN </span>
-                  <span className="text-brand-700 dark:text-brand-600">PRO</span>
-                </span>
+      <body className="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+        <header className="no-print relative z-40 bg-white md:sticky md:top-0 dark:bg-slate-900">
+          <div className="cadre flex flex-wrap items-center gap-x-6 gap-y-2 py-3 lg:gap-x-10">
+            <Link href="/" className="flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight sm:text-2xl">
+              <Image src="/logo-icon.png" alt="" width={323} height={280} priority className="h-8 w-auto sm:h-10" />
+              <span>
+                <span className="text-brand-600">soimemeoupro</span>.fr
               </span>
             </Link>
-
-            {/* order-2 + ml-auto : sur mobile, ces boutons rejoignent le logo sur la
-                première ligne (la recherche, forcée en ligne 2 juste après par
-                basis-full ci-dessous, ne les repousse pas). Boutons resserrés (gap,
-                padding, taille du texte) pour que le bloc logo + ce bloc tienne sur une
-                seule ligne à 375px de large plutôt que de basculer entièrement à la
-                ligne suivante faute de place. À partir de sm, l'ordre DOM normal reprend
-                (recherche entre logo et boutons) avec un espacement plus confortable. */}
-            <div className="order-2 ml-auto flex items-center gap-x-1.5 text-sm text-slate-600 sm:order-none sm:gap-x-3 dark:text-slate-400">
-              <LienMesProjets />
-              <ThemeToggle />
-              <Link
-                href="/comparateur"
-                className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-brand-600/20 transition-colors hover:bg-brand-700 sm:px-4 sm:text-sm"
-              >
+            <RechercheEntete index={indexRecherche} />
+            <nav aria-label="Navigation principale" className="flex items-center gap-x-3.5 min-[360px]:gap-x-5 sm:gap-x-7 md:ml-auto">
+              <Link href="/projets" className="py-2 font-semibold transition-colors hover:text-brand-700 dark:hover:text-brand-400">
+                Projets
+              </Link>
+              <Link href="/comparateur" className="py-2 font-semibold transition-colors hover:text-brand-700 dark:hover:text-brand-400">
                 Comparateur
               </Link>
-            </div>
-
-            {/* basis-full force cette recherche sur sa propre ligne en dessous du logo
-                sur mobile (order-3 la place après le bloc logo+boutons) ; sm:contents
-                efface ce wrapper pour laisser BarreRecherche reprendre sa place normale
-                entre logo et boutons à partir de sm. */}
-            <div className="order-3 basis-full sm:order-none sm:contents">
-              <BarreRecherche index={indexRecherche} />
-            </div>
-          </div>
-          <nav
-            aria-label="Catégories"
-            className="relative border-t border-slate-100 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900/40"
-          >
-            <div className="mx-auto flex max-w-5xl gap-x-5 gap-y-1 overflow-x-auto px-4 text-sm text-slate-600 [scrollbar-width:thin] dark:text-slate-400">
-              <Link href="/projets" className="shrink-0 whitespace-nowrap py-2.5 font-semibold text-slate-900 transition-colors hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-400">
-                Tous les projets
+              <Link href="/guides" className="py-2 font-semibold transition-colors hover:text-brand-700 dark:hover:text-brand-400">
+                Guides
               </Link>
-              {CATEGORIES.map((categorie) => (
-                <Link
-                  key={categorie.href}
-                  href={categorie.href}
-                  className="shrink-0 whitespace-nowrap py-2.5 transition-colors hover:text-brand-700 dark:hover:text-brand-400"
-                >
-                  {categorie.label}
-                </Link>
-              ))}
-            </div>
-            {/* Indice visuel qu'il y a d'autres catégories à faire défiler horizontalement
-                (pas d'affordance native sur mobile, contrairement au scroll vertical). */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-slate-50 to-transparent dark:from-slate-900"
-            />
-          </nav>
+              <LienMesProjets />
+            </nav>
+          </div>
         </header>
-        {/* Conteneur élargi (jusqu'à 1440px) : la colonne de contenu garde sa largeur
-            de lecture habituelle (max-w-5xl), mais deux rails de 160px (format IAB
-            "wide skyscraper") s'ouvrent de chaque côté sur grand écran, prêts à
-            accueillir de futures publicités sans jamais toucher au texte. */}
-        <div className="mx-auto flex max-w-[1440px] justify-center gap-6 px-4">
-          <aside aria-hidden="true" className="hidden w-[160px] shrink-0 min-[1440px]:block" />
-          <main className="w-full max-w-5xl py-8">{children}</main>
-          <aside aria-hidden="true" className="hidden w-[160px] shrink-0 min-[1440px]:block" />
-        </div>
-        <footer className="no-print border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-          <div className="mx-auto max-w-5xl px-4 py-6 text-xs text-slate-500 space-y-3 dark:text-slate-400">
-            <p>
+        <main>{children}</main>
+        <footer className="no-print bg-slate-900 text-slate-200">
+          <div className="cadre space-y-8 py-12 text-sm">
+            <nav aria-label="Domaines">
+              <p className="mb-3 text-base font-bold text-brand-400">Tous les domaines</p>
+              <ul className="flex flex-wrap gap-x-8 gap-y-1 text-xl font-bold text-white lg:text-2xl">
+                {CATEGORIES.map((categorie) => (
+                  <li key={categorie.href}>
+                    <Link href={categorie.href} className="inline-block py-1 transition-colors hover:text-brand-400">
+                      {categorie.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <p className="max-w-[75ch] border-t border-slate-700 pt-6">
               En tant que Partenaire Amazon, nous réalisons un bénéfice sur les achats
               remplissant les conditions requises. Certains liens vers d&apos;autres
               enseignes peuvent également nous rémunérer, sans coût supplémentaire pour
               vous.
             </p>
-            <Link
-              href="/"
-              className="inline-block rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white no-underline shadow-sm shadow-brand-600/20 transition-colors hover:bg-brand-700"
-            >
-              Retour à l&apos;accueil
-            </Link>
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-              <Link href="/guides" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/guides" className="underline hover:text-brand-400">
                 Guides pratiques
               </Link>
-              <Link href="/actualites" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/actualites" className="underline hover:text-brand-400">
                 Actualités réglementaires
               </Link>
-              <Link href="/glossaire" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/glossaire" className="underline hover:text-brand-400">
                 Glossaire
               </Link>
-              <Link href="/faq" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/faq" className="underline hover:text-brand-400">
                 FAQ
               </Link>
-              <Link href="/mes-projets" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/mes-projets" className="underline hover:text-brand-400">
                 Mes projets
               </Link>
-              <Link href="/methodologie" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/methodologie" className="underline hover:text-brand-400">
                 Méthodologie et sources
               </Link>
-              <Link href="/a-propos" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/a-propos" className="underline hover:text-brand-400">
                 À propos
               </Link>
-              <a href="mailto:benjmug@gmail.com" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <a href="mailto:benjmug@gmail.com" className="underline hover:text-brand-400">
                 Contact
               </a>
-              <Link href="/politique-de-confidentialite" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/politique-de-confidentialite" className="underline hover:text-brand-400">
                 Politique de confidentialité
               </Link>
               <GererCookiesLink />
-              <Link href="/mentions-legales" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/mentions-legales" className="underline hover:text-brand-400">
                 Mentions légales &amp; CGU
               </Link>
-              <Link href="/accessibilite" className="underline hover:text-brand-600 dark:hover:text-brand-400">
+              <Link href="/accessibilite" className="underline hover:text-brand-400">
                 Accessibilité
               </Link>
+              <ThemeToggle />
             </div>
           </div>
         </footer>

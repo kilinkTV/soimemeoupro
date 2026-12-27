@@ -3,11 +3,10 @@ import type { Projet } from "@/lib/types";
 import { nomAffiche } from "@/lib/nomAffiche";
 import { RISQUE_LABELS } from "@/lib/risque";
 import { LABEL_PAR_CATEGORIE } from "@/lib/categories";
-import { VISUEL_PAR_CATEGORIE } from "@/components/icones/IconesCategories";
-import { apercuCoutDIY } from "@/lib/apercuCout";
-import { formatEuros } from "@/lib/format";
+import { apercuComparaison } from "@/lib/apercuCout";
 import { slugifier } from "@/lib/slugifier";
 import BoutonFavori from "./BoutonFavori";
+import PrixCompares from "./PrixCompares";
 
 // Regroupe par sous-catégorie en conservant l'ordre de première apparition dans le
 // tableau (les projets sont déjà globalement ordonnés de façon cohérente par thème).
@@ -32,41 +31,25 @@ export function GrilleProjets({
   afficherCategorie?: boolean;
 }) {
   return (
-    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       {projets.map((projet) => {
-        const apercu = apercuCoutDIY(projet);
-        const visuel = VISUEL_PAR_CATEGORIE[projet.categorie];
-        const Icone = visuel.icone;
+        const { diy, pro, verdict } = apercuComparaison(projet);
+        const diyGagnant = verdict === "diy-recommande";
         return (
           <li key={projet.id}>
             <Link
               href={`/projets/${projet.id}`}
-              className={`group block rounded-xl border border-l-4 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-900 ${visuel.classesBordure} border-y-slate-200 border-r-slate-200 hover:border-r-brand-300 hover:border-y-brand-300 dark:border-y-slate-800 dark:border-r-slate-800 dark:hover:border-r-brand-700 dark:hover:border-y-brand-700`}
+              className="group flex h-full flex-col gap-3 rounded-xl bg-white p-5 outline outline-1 outline-slate-200 transition-colors hover:outline-2 hover:outline-brand-600 dark:bg-slate-900 dark:outline-slate-800"
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="font-medium text-slate-900 transition-colors group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-brand-400">
-                  {nomAffiche(projet)}
-                </p>
-                <div className="flex flex-wrap items-center justify-end gap-1">
-                  <BoutonFavori projetId={projet.id} />
-                  {afficherCategorie && (
-                    <span
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${visuel.classesFond} ${visuel.classesIcone}`}
-                    >
-                      <Icone className="h-3 w-3 shrink-0" />
-                      {LABEL_PAR_CATEGORIE[projet.categorie]}
-                    </span>
-                  )}
-                  <span
-                    className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${RISQUE_LABELS[projet.niveau_risque].classe}`}
-                  >
-                    {RISQUE_LABELS[projet.niveau_risque].label}
-                  </span>
-                </div>
+                <p className="text-lg font-bold leading-tight text-slate-950 dark:text-slate-100">{nomAffiche(projet)}</p>
+                <BoutonFavori projetId={projet.id} />
               </div>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{projet.description}</p>
-              <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                DIY dès {formatEuros(apercu.min)}
+              <p className="flex-1 text-sm text-slate-600 dark:text-slate-400">{projet.description}</p>
+              <PrixCompares diy={diy} pro={pro} diyGagnant={diyGagnant} />
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {afficherCategorie && <>{LABEL_PAR_CATEGORIE[projet.categorie]} · </>}
+                {RISQUE_LABELS[projet.niveau_risque].label}
               </p>
             </Link>
           </li>
@@ -94,7 +77,7 @@ function SousCategories({
           <a
             key={sousCategorie}
             href={`#${prefixeAncre}${slugifier(sousCategorie)}`}
-            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-brand-700 dark:hover:text-brand-400"
+            className="rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-brand-700 dark:hover:text-brand-400"
           >
             {sousCategorie} ({projetsGroupe.length})
           </a>

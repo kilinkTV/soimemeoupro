@@ -35,7 +35,7 @@ export default function ProjetsSimilaires({
 
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Projets similaires</h2>
+      <h2 className="text-2xl font-bold tracking-tight lg:text-3xl text-slate-900 dark:text-slate-100">Projets similaires</h2>
       <GrilleProjets projets={suggestions} />
     </section>
   );
