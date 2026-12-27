@@ -2,7 +2,7 @@
 // même traitement que la recompression du carrousel) : <nom>-480w.jpg, -768w.jpg,
 // -1024w.jpg, plus l'équivalent .webp pour chaque palier (y compris la largeur
 // d'origine). Pas automatisé dans le build : à relancer manuellement si de nouvelles
-// images sont ajoutées dans public/images/carrousel ou public/images/categories.
+// images sont ajoutées dans public/images/{carrousel,categories,projets}.
 const LARGEURS_RESPONSIVES = [480, 768, 1024] as const;
 
 // `unoptimized: true` (export statique, cf next.config.mjs) empêche next/image de
