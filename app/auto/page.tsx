@@ -1,5 +1,5 @@
 import Link from "next/link";
-import BanniereCategorie from "@/components/BanniereCategorie";
+import EnTeteCategorie from "@/components/EnTeteCategorie";
 import FilAriane from "@/components/FilAriane";
 import ProjetsCategorie from "@/components/ProjetsCategorie";
 import TitreCategorie from "@/components/TitreCategorie";
@@ -20,15 +20,14 @@ export default function AutoPage() {
   return (
     <div className="space-y-6">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Projets auto & moto" }]} />
-      <BanniereCategorie categorie="auto" />
-      <div>
+      <EnTeteCategorie categorie="auto">
         <TitreCategorie
           categorie="auto"
           texte="Projets auto & moto"
           niveau="h1"
-          className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+          className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100"
         />
-        <p className="text-slate-600 mt-1 dark:text-slate-400">{DESCRIPTION}</p>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">{DESCRIPTION}</p>
         <p className="text-sm text-slate-500 mt-2 dark:text-slate-400">
           Aucun projet de cette catégorie n&apos;est classé à risque élevé dans notre méthodologie, mais la
           répartition n&apos;est pas homogène pour autant : l&apos;entretien courant (fluides, filtres,
@@ -45,7 +44,7 @@ export default function AutoPage() {
           </Link>
           .
         </p>
-      </div>
+      </EnTeteCategorie>
       <ProjetsCategorie projets={projets} />
     </div>
   );

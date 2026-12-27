@@ -10,7 +10,7 @@ export default function GererCookiesLink() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(EVENEMENT_OUVRIR_PARAMETRES_COOKIES))}
-      className="bg-transparent p-0 underline hover:text-brand-600 dark:hover:text-brand-400"
+      className="bg-transparent p-0 underline hover:text-brand-400"
     >
       Paramètres de confidentialité
     </button>

@@ -4,7 +4,6 @@ import { getToutesLesActualites } from "./actualites";
 import { getToutesLesQuestionsFaq } from "./faqGenerale";
 import { getTousLesTermesGlossaire } from "./glossaire";
 import { getTousLesGuides } from "./guides";
-import { calculerUsageOutils, cleGroupementOutil } from "./outils";
 
 const projets = projetsData as Projet[];
 
@@ -65,37 +64,4 @@ export function getIndexRecherche(): ElementRecherche[] {
     nom: a.frontmatter.title,
   }));
   return [...indexProjets, ...indexGuides, ...indexTermes, ...indexFaq, ...indexActualites];
-}
-
-export interface OutilPopulaire {
-  nom: string;
-  prixMoyen: number;
-  nombreProjets: number;
-}
-
-// Calculé une seule fois au chargement du module (data statique) puis réutilisé par
-// getOutilsPopulaires et getNombreProjetsPourOutil, plutôt que reparcouru à chaque appel.
-const USAGE_OUTILS = calculerUsageOutils(projets);
-
-// Proxy faute de vraies statistiques d'achat (site pas encore en ligne) : les outils
-// qui reviennent le plus souvent dans les guides projets, pas "les plus achetés".
-export function getOutilsPopulaires(limite = 12): OutilPopulaire[] {
-  return Array.from(USAGE_OUTILS.values())
-    .map(({ total, occurrences, formes }) => {
-      const nom = Array.from(formes.entries()).sort((a, b) => b[1] - a[1])[0][0];
-      return {
-        nom,
-        prixMoyen: Math.round(total / occurrences),
-        nombreProjets: occurrences,
-      };
-    })
-    .sort((a, b) => b.nombreProjets - a.nombreProjets || a.nom.localeCompare(b.nom))
-    .slice(0, limite);
-}
-
-// Nombre de projets (toutes catégories confondues) qui utilisent cet outil — affiché
-// sur une fiche projet pour signaler qu'un outil est réutilisable ailleurs sur le site,
-// et donc rentable à acheter plutôt qu'à emprunter/jeter après ce seul projet.
-export function getNombreProjetsPourOutil(nom: string): number {
-  return USAGE_OUTILS.get(cleGroupementOutil(nom))?.occurrences ?? 0;
 }

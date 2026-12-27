@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Comparateur du coût réel du DIY face à un professionnel, projet par projet.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f8fafc",
-    theme_color: "#f8fafc",
+    background_color: "#efebe6",
+    theme_color: "#efebe6",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

@@ -10,7 +10,7 @@ export default function MentionsLegalesPage() {
     <div className="space-y-8">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Mentions légales & CGU" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">
           Mentions légales &amp; conditions générales d&apos;utilisation
         </h1>
       </div>

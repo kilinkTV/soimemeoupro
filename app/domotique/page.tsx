@@ -1,5 +1,5 @@
 import Link from "next/link";
-import BanniereCategorie from "@/components/BanniereCategorie";
+import EnTeteCategorie from "@/components/EnTeteCategorie";
 import FilAriane from "@/components/FilAriane";
 import ProjetsCategorie from "@/components/ProjetsCategorie";
 import TitreCategorie from "@/components/TitreCategorie";
@@ -20,15 +20,14 @@ export default function DomotiquePage() {
   return (
     <div className="space-y-6">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Projets domotique" }]} />
-      <BanniereCategorie categorie="domotique" />
-      <div>
+      <EnTeteCategorie categorie="domotique">
         <TitreCategorie
           categorie="domotique"
           texte="Projets domotique"
           niveau="h1"
-          className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+          className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100"
         />
-        <p className="text-slate-600 mt-1 dark:text-slate-400">{DESCRIPTION}</p>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">{DESCRIPTION}</p>
         <p className="text-sm text-slate-500 mt-2 dark:text-slate-400">
           La majorité de ces installations restent des projets à risque faible, surtout quand elles se
           branchent sur une prise ou un rail existant sans toucher au tableau électrique. Dès qu&apos;un
@@ -39,7 +38,7 @@ export default function DomotiquePage() {
           </Link>
           .
         </p>
-      </div>
+      </EnTeteCategorie>
       <ProjetsCategorie projets={projets} />
     </div>
   );

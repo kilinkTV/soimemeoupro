@@ -1,5 +1,5 @@
 import Link from "next/link";
-import BanniereCategorie from "@/components/BanniereCategorie";
+import EnTeteCategorie from "@/components/EnTeteCategorie";
 import FilAriane from "@/components/FilAriane";
 import ProjetsCategorie from "@/components/ProjetsCategorie";
 import TitreCategorie from "@/components/TitreCategorie";
@@ -20,15 +20,14 @@ export default function EnergiePage() {
   return (
     <div className="space-y-6">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Projets énergie" }]} />
-      <BanniereCategorie categorie="energie" />
-      <div>
+      <EnTeteCategorie categorie="energie">
         <TitreCategorie
           categorie="energie"
           texte="Projets énergie"
           niveau="h1"
-          className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+          className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100"
         />
-        <p className="text-slate-600 mt-1 dark:text-slate-400">{DESCRIPTION}</p>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">{DESCRIPTION}</p>
         <p className="text-sm text-slate-500 mt-2 dark:text-slate-400">
           C&apos;est la catégorie la plus administrativement chargée du site : presque tous ses projets
           comportent un avertissement, et l&apos;installation d&apos;une borne de recharge pour véhicule
@@ -45,7 +44,7 @@ export default function EnergiePage() {
           conditionnées à une pose par un professionnel certifié RGE, ce qui exclut d&apos;office une
           installation faite soi-même, quelle que soit sa qualité.
         </p>
-      </div>
+      </EnTeteCategorie>
       <ProjetsCategorie projets={projets} />
     </div>
   );

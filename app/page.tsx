@@ -1,235 +1,124 @@
 import Link from "next/link";
-import CategoriesGrid from "@/components/CategoriesGrid";
-import FaqSchema from "@/components/FaqSchema";
-import ProduitsPopulaires from "@/components/ProduitsPopulaires";
-import ProjetsRecents from "@/components/ProjetsRecents";
-import TexteAvecLiens from "@/components/TexteAvecLiens";
-import CarrouselProjets, { type SlideCarrousel } from "@/components/CarrouselProjets";
-import NombreAnime from "@/components/NombreAnime";
-import { getOutilsPopulaires, getProjetParId, getTousLesProjets } from "@/lib/projets";
-import { getDernieresActualites, libelleDateEffet } from "@/lib/actualites";
-import { getToutesLesQuestionsFaq, texteBrutSansLiens } from "@/lib/faqGenerale";
+import BarreRecherche from "@/components/BarreRecherche";
+import ExempleComparaison, { type ExempleProjet } from "@/components/ExempleComparaison";
+import ImageProjet from "@/components/ImageProjet";
+import PrixCompares from "@/components/PrixCompares";
+import { apercuComparaison } from "@/lib/apercuCout";
+import { getIndexRecherche, getProjetParId, getTousLesProjets } from "@/lib/projets";
 
-// Sous-ensemble de la FAQ générale (lib/faqGenerale.ts) le plus pertinent pour un
-// premier visiteur qui découvre le comparateur, avant même de choisir un projet —
-// le reste de la FAQ (déchets, assurance, catégories précises...) reste sur /faq.
-const IDS_FAQ_ACCUEIL = ["calcul-prix", "diy-toujours-recommande", "risque-echec"];
+// Les projets les plus affichés par Google sur le site (export Search Console du 26/09
+// au 26/12/2026), dans l'ordre, parmi ceux qui ont une photo. À revoir à chaque nouvel
+// export. `largeur` : largeur du JPEG source, nécessaire au srcset (lib/images.ts).
+const PROJETS_DEMANDES = [
+  { id: "plaquettes-de-frein", court: "Plaquettes de frein", titre: "Changer les plaquettes de frein", image: "/images/carrousel/plaquettes-de-frein.jpg", largeur: 1125 },
+  { id: "installation-alarme-connectee", court: "Alarme connectée", titre: "Installer une alarme connectée", image: "/images/categories/domotique.jpg", largeur: 1600 },
+  { id: "changement-batterie-velo-electrique", court: "Batterie de vélo", titre: "Changer la batterie d'un vélo électrique", image: "/images/carrousel/batterie-velo-electrique.jpg", largeur: 1127 },
+  { id: "terrasse-deck", court: "Terrasse", titre: "Construire une terrasse de 10\u00a0m²", image: "/images/carrousel/terrasse-deck.jpg", largeur: 1124 },
+  { id: "changement-batterie-moto", court: "Batterie de moto", titre: "Changer la batterie d'une moto", image: "/images/categories/auto.jpg", largeur: 1600 },
+  { id: "installation-lave-vaisselle", court: "Lave-vaisselle", titre: "Installer un lave-vaisselle", image: "/images/categories/electromenager.jpg", largeur: 1600 },
+];
 
-// Sélection basée sur un classement Google Trends (France) réalisé le 2026-07-31 —
-// voir mémoire du projet pour la méthode (pas de vraies statistiques de vues du site).
-const PROJETS_POPULAIRES_IDS = [
-  "terrasse-deck",
-  "plaquettes-de-frein",
-  "filtre-air-habitacle",
-  "gazon-synthetique",
-  "changement-batterie-velo-electrique",
-] as const;
+// La terrasse d'abord : c'est l'exemple où l'écart entre les deux prix parle le plus.
+const EXEMPLES = ["terrasse-deck", "installation-lave-vaisselle", "plaquettes-de-frein", "installation-alarme-connectee", "changement-batterie-velo-electrique"];
 
-// Largeur des JPEG sources (public/images/carrousel/) : nécessaire pour construire le
-// srcset responsive (lib/images.ts), next/image ne pouvant pas le générer lui-même en
-// export statique (unoptimized: true).
-const IMAGES_PROJETS_POPULAIRES: Record<(typeof PROJETS_POPULAIRES_IDS)[number], { chemin: string; largeur: number }> = {
-  "terrasse-deck": { chemin: "/images/carrousel/terrasse-deck.jpg", largeur: 1124 },
-  "plaquettes-de-frein": { chemin: "/images/carrousel/plaquettes-de-frein.jpg", largeur: 1125 },
-  "filtre-air-habitacle": { chemin: "/images/carrousel/filtre-air-habitacle.jpg", largeur: 1125 },
-  "gazon-synthetique": { chemin: "/images/carrousel/gazon-synthetique.jpg", largeur: 1280 },
-  "changement-batterie-velo-electrique": { chemin: "/images/carrousel/batterie-velo-electrique.jpg", largeur: 1127 },
-};
+const ETAPES = [
+  { titre: "Choisissez votre projet", detail: "Tapez-le ou prenez-le dans la liste." },
+  { titre: "Cochez ce que vous avez déjà", detail: "Outils, matériel : le prix baisse au fur et à mesure." },
+  { titre: "Lisez la réponse", detail: "Prix, temps, risque, et notre conseil : vous ou un pro." },
+];
+
+const CLASSES_H2 = "text-3xl font-extrabold tracking-tight lg:text-4xl";
 
 export default function HomePage() {
-  const outilsPopulaires = getOutilsPopulaires();
-  const tousLesProjets = getTousLesProjets();
-  const dernieresActualites = getDernieresActualites(3);
-  const questionsFaqAccueil = getToutesLesQuestionsFaq().filter((q) => IDS_FAQ_ACCUEIL.includes(q.id));
-  const slidesCarrousel: SlideCarrousel[] = PROJETS_POPULAIRES_IDS.flatMap((id) => {
-    const projet = getProjetParId(id);
-    if (!projet) return [];
-    const { chemin, largeur } = IMAGES_PROJETS_POPULAIRES[id];
-    return [{ id, nom: projet.nom, href: `/projets/${id}`, image: chemin, largeurImage: largeur }];
+  const projets: ExempleProjet[] = PROJETS_DEMANDES.flatMap(({ largeur, ...infos }) => {
+    const projet = getProjetParId(infos.id);
+    return projet ? [{ ...infos, largeurImage: largeur, ...apercuComparaison(projet) }] : [];
   });
+  const exemples = EXEMPLES.flatMap((id) => projets.find((p) => p.id === id) ?? []);
 
   return (
-    <div className="space-y-14">
-      <section className="relative overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-orange-50 p-8 dark:border-brand-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 sm:p-12">
-        <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-900/20" aria-hidden="true" />
-        <div className="relative space-y-5">
-          {/* inline-block plutôt qu'inline-flex : ce badge n'a pas d'icône à aligner, et
-              en display:flex les espaces de chaque côté du compteur animé se
-              retrouvaient rognés au rendu (chaque bout de texte devient un flex item
-              distinct, dont les espaces de bord sont retirés) — texte collé à "201"
-              malgré des espaces bien présents dans le DOM. Repéré par l'utilisateur. */}
-          <span className="inline-block rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 dark:bg-brand-950 dark:text-brand-400">
-            Comparateur gratuit · <NombreAnime valeur={tousLesProjets.length} /> projets chiffrés
-          </span>
-          <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-5xl lg:text-6xl">
-            Faire soi-même ou appeler un pro : comparez avant de vous lancer
-          </h1>
-          <p className="max-w-2xl text-slate-600 dark:text-slate-400">
-            SoiMemeOuPro.fr chiffre le coût réel du DIY face à un professionnel, projet par
-            projet : auto &amp; moto, maison, jardin, électroménager, vélo, piscine, domotique,
-            ameublement, électricité, plomberie, énergie. Renseignez simplement le vôtre.
-            En retour, vous obtenez l&apos;argent économisé, le temps que ça prend vraiment,
-            et le risque de devoir finalement appeler un pro en rattrapage.
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Conçu et mis à jour par l&apos;équipe Soi-même ou Pro.
-          </p>
+    <div data-pleine-largeur>
+      <section className="bg-slate-900 text-white">
+        <div className="mx-auto grid max-w-[1920px] lg:grid-cols-2">
+          <div className="flex flex-col justify-center gap-5 px-5 py-10 sm:px-8 lg:py-20 lg:pl-[4vw] lg:pr-12 min-[1800px]:pl-[72px]">
+            <h1 className="text-balance text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
+              Vous le faites, ou vous appelez un pro&nbsp;?
+            </h1>
+            <p className="max-w-[36em] text-lg text-slate-200 lg:text-xl">
+              Dites-nous votre projet. On vous montre le prix dans les deux cas, le temps qu&apos;il faut et ce
+              qui peut rater.
+            </p>
+            <BarreRecherche index={getIndexRecherche()} grande />
+          </div>
+          <ImageProjet
+            chemin="/images/carrousel/plaquettes-de-frein.jpg"
+            largeur={1125}
+            tailles="(min-width: 1024px) 50vw, 100vw"
+            alt="Un mécanicien change des plaquettes de frein"
+            prioritaire
+            className="h-64 sm:h-80 lg:h-auto lg:min-h-[36rem]"
+          />
+        </div>
+      </section>
 
-          <ol className="grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-            {[
-              {
-                titre: "Choisissez votre projet",
-                detail: `Parmi ${tousLesProjets.length} fiches chiffrées, toutes catégories confondues.`,
-              },
-              {
-                titre: "Renseignez vos paramètres",
-                detail: "La quantité de votre projet, et ce que vous avez déjà comme matériel.",
-              },
-              {
-                titre: "Comparez, chiffres à l'appui",
-                detail: "Coût, temps et risque d'échec : DIY ou artisan.",
-              },
-            ].map((etape, index) => (
-              <li key={etape.titre} className="flex gap-2.5 rounded-xl bg-white/60 p-3 dark:bg-slate-800/60">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                  {index + 1}
+      <section className="cadre space-y-5 py-12 lg:py-16">
+        <h2 className={CLASSES_H2}>Essayez avec un exemple</h2>
+        <ExempleComparaison exemples={exemples} />
+      </section>
+
+      <section className="bg-white dark:bg-slate-900">
+        <div className="cadre space-y-8 py-12 lg:py-20">
+          <h2 className={CLASSES_H2}>Comment ça marche</h2>
+          <ol className="grid gap-8 md:grid-cols-3 md:gap-12">
+            {ETAPES.map((etape, i) => (
+              <li key={etape.titre}>
+                <span aria-hidden="true" className="block text-5xl font-extrabold leading-none text-brand-600">
+                  {i + 1}
                 </span>
-                <span>
-                  <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{etape.titre}</span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">{etape.detail}</span>
-                </span>
+                <span className="mt-2 block text-xl font-bold lg:text-2xl">{etape.titre}</span>
+                <span className="mt-1 block text-slate-600 dark:text-slate-400">{etape.detail}</span>
               </li>
             ))}
           </ol>
-
-          <Link
-            href="/comparateur"
-            className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-2xl hover:shadow-brand-600/50"
-          >
-            Lancer le comparateur
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-              <path d="M5 12h14" />
-              <path d="M13 6l6 6-6 6" />
-            </svg>
+          <Link href="/methodologie" className="inline-block font-semibold underline underline-offset-4 hover:text-brand-700 dark:hover:text-brand-400">
+            D&apos;où viennent nos prix
           </Link>
         </div>
       </section>
 
-      <ProjetsRecents tousLesProjets={tousLesProjets} />
-
-      {/* Juste après le hero : c'est le point d'entrée principal pour un nouveau
-          visiteur qui ne sait pas encore quoi chercher, donc ça doit primer sur les
-          actualités réglementaires (repoussées plus bas, plus proche du footer — un
-          signal de fraîcheur/confiance, pas un repère de navigation). */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Choisissez une catégorie</h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Onze domaines, du bricolage maison à l&apos;entretien du véhicule : chaque
-            catégorie regroupe ses propres fiches chiffrées.
-          </p>
+      <section className="cadre space-y-8 py-12 lg:py-20">
+        <div className="space-y-2">
+          <h2 className={CLASSES_H2}>Les projets les plus demandés</h2>
+          <p className="text-slate-600 dark:text-slate-400">En orange, le choix que nous conseillons.</p>
         </div>
-        <CategoriesGrid />
-      </section>
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Projets populaires</h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Les projets les plus consultés en ce moment, tous domaines confondus. Un bon point
-            de départ si vous ne savez pas encore par où commencer, du plus simple au plus
-            technique.
-          </p>
-        </div>
-        <CarrouselProjets slides={slidesCarrousel} />
-      </section>
-
-      {questionsFaqAccueil.length > 0 && (
-        <section className="space-y-4">
-          <FaqSchema
-            items={questionsFaqAccueil.map((q) => ({ question: q.question, reponse: texteBrutSansLiens(q.reponse) }))}
-          />
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-              Questions fréquentes
-            </h2>
-            <Link
-              href="/faq"
-              className="shrink-0 text-sm font-medium text-brand-700 underline hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
-            >
-              Toute la FAQ
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {questionsFaqAccueil.map((q) => (
-              <details
-                key={q.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        <ul className="grid grid-cols-2 gap-3.5 lg:grid-cols-3 lg:gap-6">
+          {projets.map((projet) => (
+            <li key={projet.id}>
+              <Link
+                href={`/projets/${projet.id}`}
+                className="group flex h-full flex-col overflow-hidden rounded-xl bg-white dark:bg-slate-900"
               >
-                <summary className="cursor-pointer font-semibold text-slate-900 marker:text-brand-600 dark:text-slate-100">
-                  {q.question}
-                </summary>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  <TexteAvecLiens texte={q.reponse} />
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Outils les plus utiles</h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Les outils qui reviennent le plus souvent dans nos guides. Pratique si vous vous
-            équipez pour plusieurs projets à la fois.
-          </p>
-        </div>
-        <ProduitsPopulaires outils={outilsPopulaires} />
+                <ImageProjet
+                  chemin={projet.image}
+                  largeur={projet.largeurImage}
+                  tailles="(min-width: 1024px) 33vw, 50vw"
+                  className="aspect-[16/10]"
+                />
+                <span className="flex flex-1 flex-col justify-between gap-3 p-3 sm:p-5">
+                  <span className="font-bold leading-tight group-hover:underline sm:text-xl">{projet.titre}</span>
+                  <PrixCompares diy={projet.diy} pro={projet.pro} diyGagnant={projet.verdict === "diy-recommande"} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/projets"
+          className="inline-block rounded-md bg-slate-950 px-6 py-3.5 text-lg font-bold text-white transition-colors hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-slate-300"
+        >
+          Voir les {getTousLesProjets().length} projets
+        </Link>
       </section>
-
-      {dernieresActualites.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-                Actualités réglementaires
-              </h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Les derniers changements de loi, de normes ou d&apos;aides qui touchent le
-                bricolage et l&apos;entretien fait soi-même.
-              </p>
-            </div>
-            <Link
-              href="/actualites"
-              className="shrink-0 text-sm font-medium text-brand-700 underline hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
-            >
-              Tout voir
-            </Link>
-          </div>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {dernieresActualites.map((actualite) => (
-              <li key={actualite.slug}>
-                <Link
-                  href={`/actualites#${actualite.slug}`}
-                  className="group block h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-700"
-                >
-                  <time
-                    dateTime={actualite.frontmatter.dateEffet ?? actualite.frontmatter.date}
-                    className="text-xs text-slate-500 dark:text-slate-400"
-                  >
-                    {libelleDateEffet(actualite.frontmatter.dateEffet ?? actualite.frontmatter.date)}
-                  </time>
-                  <p className="mt-1 font-medium text-slate-900 transition-colors group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-brand-400">
-                    {actualite.frontmatter.title}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

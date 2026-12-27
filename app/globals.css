@@ -6,6 +6,42 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (min-width: 1024px) {
+  html {
+    font-size: 106.25%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* .cadre : largeur commune à l'en-tête, au contenu et au pied de page (jusqu'à 1920px,
+   marges fluides). Chaque page la reçoit d'office via <main>, sauf l'accueil, dont les
+   bandes de couleur vont d'un bord à l'autre (data-pleine-largeur). */
+@layer components {
+  .cadre,
+  main > :not([data-pleine-largeur], script) {
+    @apply mx-auto w-full max-w-[1920px] px-5 sm:px-8 lg:px-[4vw] min-[1800px]:px-[72px];
+  }
+
+  main > :not([data-pleine-largeur], script) {
+    @apply pb-12 pt-6 lg:pb-20 lg:pt-8;
+  }
+
+  /* Les paragraphes restent lisibles même si la page prend tout l'écran. */
+  main > :not([data-pleine-largeur]) :is(h1, p, dd),
+  main > :not([data-pleine-largeur]) :is(section, article) > :is(ul, ol):not(.grid) {
+    max-width: 75ch;
+  }
+
+  main > :not([data-pleine-largeur]) h1 {
+    max-width: 26ch;
+  }
+}
+
 ::selection {
   background-color: #fed7aa;
   color: #7c2d12;

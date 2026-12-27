@@ -26,9 +26,10 @@ export default function ProjetsPage() {
     <div className="space-y-6">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Tous les projets" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Tous les types de projets</h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-400">
-          Filtrez par risque ou par temps estimé, ou cliquez sur une catégorie pour voir ses projets.
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">Tous les types de projets</h1>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
+          Filtrez par risque ou par temps estimé, ou cliquez sur une catégorie pour voir ses projets. Le prix en orange est
+          celui que nous conseillons.
         </p>
       </div>
 

@@ -10,10 +10,10 @@ export default function AccessibilitePage() {
     <div className="space-y-8">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Déclaration d'accessibilité" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">
           Déclaration d&apos;accessibilité
         </h1>
-        <p className="text-slate-600 mt-1 dark:text-slate-400">
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
           Établie selon le modèle de déclaration recommandé par le RGAA (Référentiel Général d&apos;Amélioration de
           l&apos;Accessibilité).
         </p>

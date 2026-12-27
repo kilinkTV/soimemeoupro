@@ -10,8 +10,8 @@ export default function PolitiqueConfidentialitePage() {
     <div className="space-y-8">
       <FilAriane items={[{ label: "Accueil", href: "/" }, { label: "Politique de confidentialité" }]} />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Politique de confidentialité</h1>
-        <p className="text-slate-600 mt-1 dark:text-slate-400">
+        <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100">Politique de confidentialité</h1>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
           Ce que ce site fait et ne fait pas de vos données, conformément au RGPD.
         </p>
       </div>

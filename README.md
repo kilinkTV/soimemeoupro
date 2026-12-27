@@ -20,6 +20,20 @@ npm run dev
 
 Puis ouvrir http://localhost:3000
 
+## Design (« Atelier », décembre 2026)
+
+- Pleine largeur jusqu'à 1920px : la classe `.cadre` (`app/globals.css`) donne la même
+  largeur à l'en-tête, au contenu et au pied de page. L'accueil y échappe avec
+  `data-pleine-largeur` (bandes de couleur d'un bord à l'autre).
+- Palette : l'orange du logo (`brand`) et des bruns chauds. Les bruns remplacent l'échelle
+  `slate` dans `tailwind.config.ts`, donc les classes `slate-*` existantes les utilisent.
+  Texte foncé (jamais blanc) sur les boutons orange, pour le contraste.
+- Police Bricolage Grotesque, coins de 6px, pas d'ombre ni de dégradé.
+- L'orange sur un prix désigne le choix conseillé (`components/PrixCompares.tsx`).
+- Les projets mis en avant sur l'accueil sont listés dans `app/page.tsx`, d'après
+  l'export Search Console : à revoir à chaque nouvel export.
+- Projets retirés : ajouter une ligne dans `public/_redirects` vers la page la plus proche.
+
 ## Structure
 
 - `data/projets.json` — données de coût/temps/risque pour les 67 projets (maison, auto,

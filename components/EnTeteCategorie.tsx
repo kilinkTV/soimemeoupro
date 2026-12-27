@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import type { Categorie } from "@/lib/types";
-import { srcSetResponsive, srcSetWebp } from "@/lib/images";
+import ImageProjet from "@/components/ImageProjet";
 
 // Photos libres de droits (Pexels, licence gratuite, aucune attribution requise) —
 // mêmes conditions d'usage que les photos du carrousel d'accueil. Choisies pour
@@ -22,26 +23,34 @@ const IMAGE_PAR_CATEGORIE: Record<Categorie, { chemin: string; largeur: number }
   energie: { chemin: "/images/categories/energie.jpg", largeur: 1600 },
 };
 
-// Bandeau photo discret en tête de page catégorie : purement atmosphérique (le titre
-// et sa description juste en dessous portent déjà l'information), d'où l'alt vide.
-// <picture>/<img> natifs plutôt que next/image : `unoptimized: true` (export statique)
-// empêche next/image de générer un srcset ou du WebP, donc on les construit nous-mêmes.
-export default function BanniereCategorie({ categorie }: { categorie: Categorie }) {
+// Haut d'une page catégorie ou d'une fiche projet : le titre et son texte à gauche, la
+// photo à droite (sans texte alternatif, elle n'apporte pas d'information).
+export default function EnTeteCategorie({
+  categorie,
+  fiche = false,
+  children,
+}: {
+  categorie: Categorie;
+  // Fiche projet : fond sombre, plus bas, et photo seulement sur grand écran pour que les
+  // deux prix restent visibles dès l'arrivée sur la page.
+  fiche?: boolean;
+  children: ReactNode;
+}) {
   const { chemin, largeur } = IMAGE_PAR_CATEGORIE[categorie];
   return (
-    <div className="relative h-48 w-full overflow-hidden rounded-2xl border border-slate-200 shadow-sm dark:border-slate-800 sm:h-64">
-      <picture>
-        <source type="image/webp" srcSet={srcSetWebp(chemin, largeur)} sizes="(min-width: 1024px) 896px, 100vw" />
-        <img
-          src={chemin}
-          srcSet={srcSetResponsive(chemin, largeur)}
-          sizes="(min-width: 1024px) 896px, 100vw"
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      </picture>
+    <div
+      className={`grid overflow-hidden rounded-2xl ${
+        fiche ? "bg-slate-900 text-white lg:grid-cols-[3fr_2fr]" : "bg-white lg:grid-cols-2 dark:bg-slate-900"
+      }`}
+    >
+      <div className={`space-y-3 self-center p-5 sm:p-8 lg:px-12 ${fiche ? "" : "lg:py-12"}`}>{children}</div>
+      <ImageProjet
+        chemin={chemin}
+        largeur={largeur}
+        tailles="(min-width: 1024px) 45vw, 100vw"
+        prioritaire={!fiche}
+        className={`lg:order-none lg:h-auto ${fiche ? "hidden lg:block" : "order-first h-52 sm:h-72 lg:min-h-96"}`}
+      />
     </div>
   );
 }
