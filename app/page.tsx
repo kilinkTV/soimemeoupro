@@ -7,16 +7,16 @@ import { apercuComparaison } from "@/lib/apercuCout";
 import { PHOTO_PAR_PROJET } from "@/lib/photos";
 import { getIndexRecherche, getProjetParId, getTousLesProjets } from "@/lib/projets";
 
-// Les six projets les plus affichés par Google sur le site (export Search Console du
-// 26/09 au 26/12/2026). À revoir à chaque nouvel export. Seuls ceux dont une photo montre
-// vraiment le projet en ont une (lib/photos.ts) : ils passent en premier.
+// Six des projets les plus affichés par Google sur le site (export Search Console du
+// 26/09 au 26/12/2026), à revoir à chaque nouvel export. Chacun doit avoir une photo dans
+// lib/photos.ts : la batterie moto, 5e, est écartée tant qu'elle n'en a pas.
 const PROJETS_DEMANDES = [
   { id: "plaquettes-de-frein", titre: "Changer les plaquettes de frein" },
   { id: "changement-batterie-velo-electrique", titre: "Changer la batterie d'un vélo électrique" },
   { id: "terrasse-deck", titre: "Construire une terrasse de 10\u00a0m²" },
   { id: "installation-alarme-connectee", titre: "Installer une alarme connectée" },
-  { id: "changement-batterie-moto", titre: "Changer la batterie d'une moto" },
   { id: "installation-lave-vaisselle", titre: "Installer un lave-vaisselle" },
+  { id: "remplacement-optique", titre: "Remplacer un phare de voiture" },
 ];
 
 // La terrasse d'abord : c'est l'exemple où l'écart entre les deux prix parle le plus.
