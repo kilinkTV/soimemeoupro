@@ -92,6 +92,11 @@ export interface ArticleFrontmatter {
   // 3-4 points clés du guide (résumé factuel, pas une accroche marketing), affichés
   // en encart "L'essentiel" en tête d'article. Guides évergreen uniquement.
   pointsCles?: string[];
+  // Titre et description destinés à Google seulement (<title> et meta description),
+  // calés sur les requêtes réellement tapées (Search Console). Absents : on reprend
+  // title/description, qui restent le H1 et le chapô affichés sur la page.
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 export interface Article {
