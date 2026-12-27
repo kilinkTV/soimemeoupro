@@ -5,13 +5,13 @@ import Link from "next/link";
 import ImageProjet from "@/components/ImageProjet";
 import { formatEuros, formatHeures } from "@/lib/format";
 import type { ApercuComparaison } from "@/lib/apercuCout";
+import type { Photo } from "@/lib/photos";
 
 export interface ExempleProjet extends ApercuComparaison {
   id: string;
   court: string;
   titre: string;
-  image: string;
-  largeurImage: number;
+  photo: Photo;
 }
 
 function conseil({ diy, pro, verdict }: ApercuComparaison): { titre: string; detail: string } {
@@ -57,8 +57,8 @@ export default function ExempleComparaison({ exemples }: { exemples: ExempleProj
       <div className="grid overflow-hidden rounded-xl bg-white md:grid-cols-[2fr_3fr] dark:bg-slate-900">
         <ImageProjet
           key={exemple.id}
-          chemin={exemple.image}
-          largeur={exemple.largeurImage}
+          chemin={exemple.photo.chemin}
+          largeur={exemple.photo.largeur}
           tailles="(min-width: 768px) 40vw, 100vw"
           className="h-56 md:h-full md:min-h-80"
         />

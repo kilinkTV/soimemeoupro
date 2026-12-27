@@ -3,7 +3,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import Comparateur from "@/components/Comparateur";
 import type { Guide } from "@/components/Comparateur";
 import EnregistrerVisite from "@/components/EnregistrerVisite";
-import EnTeteCategorie from "@/components/EnTeteCategorie";
+import EnTeteProjet from "@/components/EnTeteProjet";
 import FaqSchema from "@/components/FaqSchema";
 import FilAriane, { type CrumbFilAriane } from "@/components/FilAriane";
 import GuideLie from "@/components/GuideLie";
@@ -81,7 +81,7 @@ export default async function ProjetPage({ params }: { params: Promise<{ "type-p
       <div className="no-print">
         <FilAriane items={filAriane} />
       </div>
-      <EnTeteCategorie categorie={projet.categorie} fiche>
+      <EnTeteProjet projetId={projet.id}>
         <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
           {espacesInsecables(article?.frontmatter.title ?? projet.nom)}
         </h1>
@@ -90,7 +90,7 @@ export default async function ProjetPage({ params }: { params: Promise<{ "type-p
           Prix vérifiés en {dateMajAffichee()}
           {article && <> · Lecture : {tempsLectureMinutes(article.content)} min</>}
         </p>
-      </EnTeteCategorie>
+      </EnTeteProjet>
 
       <Comparateur projets={projets} projetInitialId={projet.id} verrouillerProjet guides={guides} />
 

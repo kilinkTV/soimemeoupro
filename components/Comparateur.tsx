@@ -266,7 +266,7 @@ export default function Comparateur({
         {projet?.quantite_variable && (
           <label className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:col-span-2">
             <span className="font-semibold text-slate-700 dark:text-slate-300">
-              Quantité ({projet?.nom_unite ?? "unité"})
+              Quantité ({projet.nom_unite.replace(" (", ", ").replace(")", "")})
             </span>
             <input
               type="number"

@@ -71,7 +71,7 @@ const VERDICT_LABELS: Record<CalculResultat["verdict"], string> = {
 };
 
 function classesMontant(gagnant: boolean): string {
-  return `text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl xl:text-6xl ${
+  return `text-3xl font-extrabold leading-tight tracking-tight min-[360px]:text-4xl sm:text-5xl xl:text-6xl ${
     gagnant ? "text-brand-700 dark:text-brand-400" : "text-slate-950 dark:text-slate-100"
   }`;
 }
@@ -97,8 +97,7 @@ export default function ResultatComparatif({
 
   // Barre récap flottante : réapparaît une fois le bandeau de verdict scrollé au-dessus
   // de l'écran, pour garder le prix/verdict visible pendant la lecture du guide (long)
-  // plus bas sur la page, sans avoir à remonter. `boundingClientRect.top < 0` exclut le
-  // cas où le bandeau n'a pas encore été atteint (au-dessous de l'écran, avant lecture).
+  // plus bas sur la page, sans avoir à remonter.
   const [verdictHorsEcran, setVerdictHorsEcran] = useState(false);
   const verdictRef = useRef<HTMLDivElement>(null);
 
@@ -106,8 +105,10 @@ export default function ResultatComparatif({
     const element = verdictRef.current;
     if (!element) return;
     const observer = new IntersectionObserver(
-      ([entree]) => setVerdictHorsEcran(!entree.isIntersecting && entree.boundingClientRect.top < 0),
-      { threshold: 0 }
+      ([entree]) => setVerdictHorsEcran(entree.intersectionRatio === 1),
+      // Zone observée : tout ce qui est au-dessus de l'écran. Observer l'écran lui-même
+      // raterait un défilement rapide qui saute par-dessus le bandeau sans l'afficher.
+      { threshold: 1, rootMargin: "100000px 0px -100% 0px" }
     );
     observer.observe(element);
     return () => observer.disconnect();

@@ -4,22 +4,30 @@ import ExempleComparaison, { type ExempleProjet } from "@/components/ExempleComp
 import ImageProjet from "@/components/ImageProjet";
 import PrixCompares from "@/components/PrixCompares";
 import { apercuComparaison } from "@/lib/apercuCout";
+import { PHOTO_PAR_PROJET } from "@/lib/photos";
 import { getIndexRecherche, getProjetParId, getTousLesProjets } from "@/lib/projets";
 
-// Les projets les plus affichés par Google sur le site (export Search Console du 26/09
-// au 26/12/2026), dans l'ordre, parmi ceux qui ont une photo. À revoir à chaque nouvel
-// export. `largeur` : largeur du JPEG source, nécessaire au srcset (lib/images.ts).
+// Les six projets les plus affichés par Google sur le site (export Search Console du
+// 26/09 au 26/12/2026). À revoir à chaque nouvel export. Seuls ceux dont une photo montre
+// vraiment le projet en ont une (lib/photos.ts) : ils passent en premier.
 const PROJETS_DEMANDES = [
-  { id: "plaquettes-de-frein", court: "Plaquettes de frein", titre: "Changer les plaquettes de frein", image: "/images/carrousel/plaquettes-de-frein.jpg", largeur: 1125 },
-  { id: "installation-alarme-connectee", court: "Alarme connectée", titre: "Installer une alarme connectée", image: "/images/categories/domotique.jpg", largeur: 1600 },
-  { id: "changement-batterie-velo-electrique", court: "Batterie de vélo", titre: "Changer la batterie d'un vélo électrique", image: "/images/carrousel/batterie-velo-electrique.jpg", largeur: 1127 },
-  { id: "terrasse-deck", court: "Terrasse", titre: "Construire une terrasse de 10\u00a0m²", image: "/images/carrousel/terrasse-deck.jpg", largeur: 1124 },
-  { id: "changement-batterie-moto", court: "Batterie de moto", titre: "Changer la batterie d'une moto", image: "/images/categories/auto.jpg", largeur: 1600 },
-  { id: "installation-lave-vaisselle", court: "Lave-vaisselle", titre: "Installer un lave-vaisselle", image: "/images/categories/electromenager.jpg", largeur: 1600 },
+  { id: "plaquettes-de-frein", titre: "Changer les plaquettes de frein" },
+  { id: "changement-batterie-velo-electrique", titre: "Changer la batterie d'un vélo électrique" },
+  { id: "terrasse-deck", titre: "Construire une terrasse de 10\u00a0m²" },
+  { id: "installation-alarme-connectee", titre: "Installer une alarme connectée" },
+  { id: "changement-batterie-moto", titre: "Changer la batterie d'une moto" },
+  { id: "installation-lave-vaisselle", titre: "Installer un lave-vaisselle" },
 ];
 
 // La terrasse d'abord : c'est l'exemple où l'écart entre les deux prix parle le plus.
-const EXEMPLES = ["terrasse-deck", "installation-lave-vaisselle", "plaquettes-de-frein", "installation-alarme-connectee", "changement-batterie-velo-electrique"];
+// Chaque exemple doit avoir une photo dans lib/photos.ts.
+const EXEMPLES = [
+  { id: "terrasse-deck", court: "Terrasse", titre: "Construire une terrasse de 10\u00a0m²" },
+  { id: "plaquettes-de-frein", court: "Plaquettes de frein", titre: "Changer les plaquettes de frein" },
+  { id: "installation-thermostat-connecte", court: "Thermostat connecté", titre: "Installer un thermostat connecté" },
+  { id: "changement-batterie-velo-electrique", court: "Batterie de vélo", titre: "Changer la batterie d'un vélo électrique" },
+  { id: "vidange-huile-moteur", court: "Vidange", titre: "Faire la vidange de sa voiture" },
+];
 
 const ETAPES = [
   { titre: "Choisissez votre projet", detail: "Tapez-le ou prenez-le dans la liste." },
@@ -30,11 +38,15 @@ const ETAPES = [
 const CLASSES_H2 = "text-3xl font-extrabold tracking-tight lg:text-4xl";
 
 export default function HomePage() {
-  const projets: ExempleProjet[] = PROJETS_DEMANDES.flatMap(({ largeur, ...infos }) => {
+  const projets = PROJETS_DEMANDES.flatMap((infos) => {
     const projet = getProjetParId(infos.id);
-    return projet ? [{ ...infos, largeurImage: largeur, ...apercuComparaison(projet) }] : [];
+    return projet ? [{ ...infos, photo: PHOTO_PAR_PROJET[infos.id], ...apercuComparaison(projet) }] : [];
   });
-  const exemples = EXEMPLES.flatMap((id) => projets.find((p) => p.id === id) ?? []);
+  const exemples: ExempleProjet[] = EXEMPLES.flatMap((infos) => {
+    const projet = getProjetParId(infos.id);
+    const photo = PHOTO_PAR_PROJET[infos.id];
+    return projet && photo ? [{ ...infos, photo, ...apercuComparaison(projet) }] : [];
+  });
 
   return (
     <div data-pleine-largeur>
@@ -91,21 +103,23 @@ export default function HomePage() {
           <h2 className={CLASSES_H2}>Les projets les plus demandés</h2>
           <p className="text-slate-600 dark:text-slate-400">En orange, le choix que nous conseillons.</p>
         </div>
-        <ul className="grid grid-cols-2 gap-3.5 lg:grid-cols-3 lg:gap-6">
+        <ul className="grid gap-3.5 sm:grid-cols-3 lg:gap-6">
           {projets.map((projet) => (
             <li key={projet.id}>
               <Link
                 href={`/projets/${projet.id}`}
                 className="group flex h-full flex-col overflow-hidden rounded-xl bg-white dark:bg-slate-900"
               >
-                <ImageProjet
-                  chemin={projet.image}
-                  largeur={projet.largeurImage}
-                  tailles="(min-width: 1024px) 33vw, 50vw"
-                  className="aspect-[16/10]"
-                />
-                <span className="flex flex-1 flex-col justify-between gap-3 p-3 sm:p-5">
-                  <span className="font-bold leading-tight group-hover:underline sm:text-xl">{projet.titre}</span>
+                {projet.photo && (
+                  <ImageProjet
+                    chemin={projet.photo.chemin}
+                    largeur={projet.photo.largeur}
+                    tailles="(min-width: 640px) 33vw, 100vw"
+                    className="aspect-[2/1] sm:aspect-[16/10]"
+                  />
+                )}
+                <span className="flex flex-1 flex-col justify-between gap-3 p-4 sm:p-5">
+                  <span className="text-lg font-bold leading-tight group-hover:underline lg:text-xl">{projet.titre}</span>
                   <PrixCompares diy={projet.diy} pro={projet.pro} diyGagnant={projet.verdict === "diy-recommande"} />
                 </span>
               </Link>

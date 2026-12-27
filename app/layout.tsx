@@ -113,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </span>
             </Link>
             <RechercheEntete index={indexRecherche} />
-            <nav aria-label="Navigation principale" className="flex items-center gap-x-5 sm:gap-x-7 md:ml-auto">
+            <nav aria-label="Navigation principale" className="flex items-center gap-x-3.5 min-[360px]:gap-x-5 sm:gap-x-7 md:ml-auto">
               <Link href="/projets" className="py-2 font-semibold transition-colors hover:text-brand-700 dark:hover:text-brand-400">
                 Projets
               </Link>

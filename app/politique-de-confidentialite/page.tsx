@@ -37,13 +37,11 @@ export default function PolitiqueConfidentialitePage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Géolocalisation (bouton &laquo; Trouver un artisan &raquo;)</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Recherche d&apos;artisan (bouton &laquo; Trouver un artisan &raquo;)</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Sur les pages projet, un bouton permet d&apos;ouvrir une recherche Google Maps de professionnels près de chez
-          vous. Si vous autorisez la géolocalisation de votre navigateur, votre position n&apos;est utilisée
-          qu&apos;une seule fois, côté navigateur, pour construire ce lien vers Google Maps : elle n&apos;est ni envoyée
-          à nos serveurs, ni stockée, ni conservée d&apos;une visite à l&apos;autre. Vous pouvez refuser la demande de
-          localisation de votre navigateur : le bouton ouvrira alors une recherche générique.
+          Ce bouton est un simple lien vers une recherche Google Maps du métier concerné. Le site ne demande ni
+          ne reçoit votre position&nbsp;; Google applique sa propre politique de confidentialité une fois la carte
+          ouverte.
         </p>
       </section>
 

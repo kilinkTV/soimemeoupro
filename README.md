@@ -32,6 +32,8 @@ Puis ouvrir http://localhost:3000
 - L'orange sur un prix désigne le choix conseillé (`components/PrixCompares.tsx`).
 - Les projets mis en avant sur l'accueil sont listés dans `app/page.tsx`, d'après
   l'export Search Console : à revoir à chaque nouvel export.
+- Photo d'une fiche : seulement si elle montre vraiment le projet, à déclarer dans
+  `lib/photos.ts`. Sans photo, la fiche affiche le bandeau de titre seul.
 - Projets retirés : ajouter une ligne dans `public/_redirects` vers la page la plus proche.
 
 ## Structure
